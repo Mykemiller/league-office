@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { margin:0; padding:0; height:100%; background:#f8f5f0; }
+    * { box-sizing:border-box; }
+    input, select, textarea, button { font-family:'Bricolage Grotesque', system-ui, sans-serif; }
+    ::selection { background:rgba(196,146,42,.28); }
+  </style>
+</helmet>
+
+<div data-screen-label="League Office" style="display:flex; width:100%; height:100vh; overflow:hidden; font-family:'Bricolage Grotesque', system-ui, sans-serif; color:#141210; background:#f8f5f0">
+
+  <!-- ══════════ LEFT RAIL ══════════ -->
+  <nav style="width:236px; flex:none; background:#1c3424; color:#f8f5f0; display:flex; flex-direction:column; overflow-y:auto">
+    <div style="display:flex; align-items:center; gap:11px; padding:18px 16px 14px; border-bottom:1px solid rgba(196,146,42,.35)">
+      <span style="width:38px; height:38px; background:#244228; border:1.5px solid rgba(248,245,240,.25); border-radius:8px; display:grid; place-items:center; flex:none">
+        <svg width="21" height="21" viewBox="0 0 110 110" role="img" aria-label="Faraday"><rect x="30" y="14" width="14" height="82" fill="#F8F5F0"></rect><rect x="30" y="14" width="52" height="13" fill="#F8F5F0"></rect><rect x="30" y="50" width="42" height="12" fill="#F8F5F0"></rect><rect x="78" y="14" width="4" height="13" fill="#C4922A"></rect><rect x="68" y="50" width="4" height="12" fill="#C4922A"></rect><rect x="30" y="92" width="14" height="4" fill="#C4922A"></rect></svg>
+      </span>
+      <div>
+        <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:16px; line-height:1.1">League Office</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.14em; color:#dab050; margin-top:3px">COMMISSIONER CONSOLE</div>
+      </div>
+    </div>
+    <div style="padding:12px 10px 20px; display:flex; flex-direction:column; gap:2px">
+      <sc-for list="{{ navItems }}" as="nv" hint-placeholder-count="9">
+        <div>
+          <sc-if value="{{ nv.isHeading }}" hint-placeholder-val="{{ false }}">
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.14em; color:#8ca68a; padding:14px 12px 5px">{{ nv.label }}</div>
+          </sc-if>
+          <sc-if value="{{ nv.isItem }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ nv.go }}" style="{{ nv.style }}" style-hover="background:rgba(248,245,240,.08)">
+              <span style="display:flex; align-items:center; gap:9px; min-width:0"><span style="width:15px; flex:none; text-align:center; opacity:.85">{{ nv.icon }}</span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ nv.label }}</span></span>
+              <sc-if value="{{ nv.badge }}" hint-placeholder-val="{{ false }}">
+                <span style="background:#c4922a; color:#1c3424; font-family:'IBM Plex Mono', monospace; font-size:10px; font-weight:600; border-radius:99px; padding:1px 7px; flex:none">{{ nv.badge }}</span>
+              </sc-if>
+            </button>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:auto; padding:14px 16px; border-top:1px solid rgba(248,245,240,.12); font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8ca68a; line-height:1.6">
+      faraday-intelligence.ai<br>internal · staff only
+    </div>
+  </nav>
+
+  <!-- ══════════ MAIN COLUMN ══════════ -->
+  <div style="flex:1; min-width:0; display:flex; flex-direction:column">
+
+    <!-- Global header -->
+    <header style="height:60px; flex:none; background:#ffffff; border-bottom:1px solid #e5ddd0; display:flex; align-items:center; gap:14px; padding:0 24px">
+      <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search subscribers, teams, audit…" style="width:320px; height:36px; border:1px solid #d8cfbf; border-radius:8px; padding:0 12px; font-size:13px; background:#faf7f2; color:#141210; outline-color:#c4922a">
+      <div style="flex:1"></div>
+      <sc-if value="{{ readOnly }}" hint-placeholder-val="{{ false }}">
+        <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.1em; color:#94560a; background:rgba(148,86,10,.1); border:1px solid rgba(148,86,10,.3); border-radius:6px; padding:5px 10px">READ-ONLY MODE</span>
+      </sc-if>
+      <div style="display:flex; align-items:center; gap:8px">
+        <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257">SEASON</span>
+        <select value="{{ seasonScope }}" onChange="{{ onSeasonScope }}" style="height:36px; border:1px solid #d8cfbf; border-radius:8px; background:#fff; padding:0 8px; font-size:13px; font-weight:600; color:#1c3424; cursor:pointer">
+          <sc-for list="{{ seasonOptions }}" as="opt" hint-placeholder-count="3">
+            <option value="{{ opt.id }}">{{ opt.label }}</option>
+          </sc-for>
+        </select>
+      </div>
+      <div style="display:flex; align-items:center; gap:9px; padding-left:14px; border-left:1px solid #e5ddd0">
+        <span style="width:34px; height:34px; border-radius:50%; background:#1c3424; color:#dab050; display:grid; place-items:center; font-weight:700; font-size:13px">MM</span>
+        <div style="line-height:1.2">
+          <div style="font-size:12.5px; font-weight:600">Myke Miller</div>
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#6b6257">COMMISSIONER</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable content -->
+    <main style="flex:1; overflow-y:auto; padding:26px 30px 60px">
+
+      <!-- ════ DASHBOARD ════ -->
+      <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+        <section data-screen-label="Dashboard">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Dashboard</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 22px">League health for <strong style="color:#1c3424">{{ scopeName }}</strong> · Friday, July 4, 2026</p>
+
+          <!-- Trading window banner -->
+          <div style="background:linear-gradient(135deg, #1c3424 0%, #244228 100%); color:#f8f5f0; border-radius:10px; padding:16px 20px; display:flex; align-items:center; gap:18px; margin-bottom:20px">
+            <span style="width:10px; height:10px; border-radius:50%; background:#dab050; box-shadow:0 0 0 4px rgba(218,176,80,.25); flex:none"></span>
+            <div style="flex:1">
+              <div style="font-weight:700; font-size:15px">Trading Window is open</div>
+              <div style="font-size:12.5px; color:#a6bca4; margin-top:2px">Season 3 final week · Jul 1 – Jul 7 · Free Agency opens tomorrow (Jul 5 – Jul 9)</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:'IBM Plex Mono', monospace; font-size:20px; font-weight:600; color:#dab050">3d 05h</div>
+              <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#a6bca4">REMAINING</div>
+            </div>
+            <button onClick="{{ goTrading }}" style="background:#c4922a; color:#1c3424; border:none; border-radius:7px; padding:9px 16px; font-weight:700; font-size:12.5px; cursor:pointer" style-hover="background:#dab050">Review queue ({{ pendingTradeCount }})</button>
+          </div>
+
+          <!-- KPI row -->
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:12px; margin-bottom:22px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+              <div onClick="{{ k.go }}" style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 16px; cursor:pointer" style-hover="border-color:#c4922a">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#6b6257">{{ k.label }}</div>
+                <div style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin-top:6px; color:#1c3424">{{ k.value }}</div>
+                <div style="font-size:11.5px; margin-top:3px; color:{{ k.deltaColor }}">{{ k.delta }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px">
+            <!-- Activity feed -->
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid #eee6da">
+                <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">League activity</span>
+                <button onClick="{{ goAudit }}" style="background:none; border:none; color:#94560a; font-size:12px; font-weight:600; cursor:pointer">Full audit log →</button>
+              </div>
+              <sc-for list="{{ dashFeed }}" as="f" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid #f3ede2; font-size:13px">
+                  <span style="{{ f.dotStyle }}"></span>
+                  <span style="flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ f.text }}</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8d8375; flex:none">{{ f.when }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <!-- Needs attention -->
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+              <div style="padding:14px 18px; border-bottom:1px solid #eee6da; font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Needs attention</div>
+              <sc-for list="{{ attention }}" as="a" hint-placeholder-count="4">
+                <div onClick="{{ a.go }}" style="display:flex; gap:10px; padding:12px 18px; border-bottom:1px solid #f3ede2; cursor:pointer; align-items:flex-start" style-hover="background:#faf7f2">
+                  <span style="{{ a.chipStyle }}">{{ a.chip }}</span>
+                  <div style="flex:1; min-width:0">
+                    <div style="font-size:13px; font-weight:600; line-height:1.35">{{ a.title }}</div>
+                    <div style="font-size:12px; color:#6b6257; margin-top:2px">{{ a.sub }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SUBSCRIBERS DIRECTORY ════ -->
+      <sc-if value="{{ isSubs }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Subscribers">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between">
+            <div>
+              <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Subscribers</h1>
+              <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+            </div>
+            <button onClick="{{ exportCsv }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 14px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Export segment to CSV</button>
+          </div>
+          <div style="display:flex; gap:8px; margin:18px 0 14px; align-items:center">
+            <sc-for list="{{ subFilters }}" as="sf" hint-placeholder-count="4">
+              <button onClick="{{ sf.set }}" style="{{ sf.style }}">{{ sf.label }}</button>
+            </sc-for>
+            <span style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8d8375; margin-left:auto">wire to [dc_subscribers]</span>
+          </div>
+          <sc-if value="{{ anySelected }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:10px; background:#1c3424; color:#f8f5f0; border-radius:8px; padding:9px 14px; margin-bottom:12px; font-size:12.5px">
+              <strong>{{ selectedCount }} selected</strong>
+              <button onClick="{{ bulkPause }}" style="background:rgba(248,245,240,.12); color:#f8f5f0; border:none; border-radius:6px; padding:6px 11px; font-size:12px; font-weight:600; cursor:pointer">Pause accounts</button>
+              <button onClick="{{ bulkMessage }}" style="background:rgba(248,245,240,.12); color:#f8f5f0; border:none; border-radius:6px; padding:6px 11px; font-size:12px; font-weight:600; cursor:pointer">Send message</button>
+              <button onClick="{{ bulkRemove }}" style="background:rgba(156,59,46,.85); color:#fff; border:none; border-radius:6px; padding:6px 11px; font-size:12px; font-weight:600; cursor:pointer">Force team removal</button>
+              <button onClick="{{ clearSelection }}" style="background:none; border:none; color:#a6bca4; font-size:12px; cursor:pointer; margin-left:auto">Clear</button>
+            </div>
+          </sc-if>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+            <div style="display:grid; grid-template-columns:36px 1.6fr 1.5fr 90px 1.1fr 74px 96px 90px; gap:10px; padding:10px 16px; border-bottom:1px solid #eee6da; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.1em; color:#6b6257">
+              <span></span><span>SUBSCRIBER</span><span>EMAIL</span><span>STATUS</span><span>TEAM</span><span>STREAK</span><span>LAST PLAY</span><span>JOINED</span>
+            </div>
+            <sc-for list="{{ subscribers }}" as="s" hint-placeholder-count="8">
+              <div onClick="{{ s.open }}" style="display:grid; grid-template-columns:36px 1.6fr 1.5fr 90px 1.1fr 74px 96px 90px; gap:10px; padding:11px 16px; border-bottom:1px solid #f3ede2; font-size:13px; align-items:center; cursor:pointer" style-hover="background:#faf7f2">
+                <input type="checkbox" checked="{{ s.selected }}" onClick="{{ s.toggle }}" style="width:15px; height:15px; accent-color:#1c3424; cursor:pointer">
+                <span style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ s.name }} <span style="color:#8d8375; font-weight:400">@{{ s.handle }}</span></span>
+                <span style="color:#6b6257; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ s.email }}</span>
+                <span><span style="{{ s.chipStyle }}">{{ s.status }}</span></span>
+                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ s.team }}</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:12px">{{ s.streak }}🔥</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ s.lastPlay }}</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ s.joined }}</span>
+              </div>
+            </sc-for>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 16px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">
+              <span>{{ subCountLabel }}</span>
+              <span>← 1 2 3 … 437 →</span>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SUBSCRIBER DETAIL ════ -->
+      <sc-if value="{{ isSubDetail }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Subscriber detail">
+          <button onClick="{{ goSubs }}" style="background:none; border:none; color:#94560a; font-size:12.5px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px">← Subscribers</button>
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px">
+            <span style="width:52px; height:52px; border-radius:50%; background:#1c3424; color:#dab050; display:grid; place-items:center; font-family:'IBM Plex Serif', serif; font-weight:700; font-size:19px">{{ sub.initials }}</span>
+            <div style="flex:1">
+              <div style="display:flex; align-items:center; gap:10px">
+                <h1 style="font-family:'IBM Plex Serif', serif; font-size:24px; font-weight:700; margin:0">{{ sub.name }}</h1>
+                <span style="{{ sub.chipStyle }}">{{ sub.status }}</span>
+              </div>
+              <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257; margin-top:4px">@{{ sub.handle }} · {{ sub.email }} · joined {{ sub.joined }}</div>
+            </div>
+            <div style="display:flex; gap:8px">
+              <button onClick="{{ viewAs }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">View as (read-only)</button>
+              <button onClick="{{ correctScore }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Correct a score</button>
+              <button onClick="{{ pauseSub }}" style="background:#9c3b2e; border:none; color:#fff; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer">Pause account</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px">
+            <sc-for list="{{ sub.stats }}" as="st" hint-placeholder-count="4">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:13px 16px">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#6b6257">{{ st.label }}</div>
+                <div style="font-family:'IBM Plex Serif', serif; font-size:22px; font-weight:700; margin-top:5px; color:#1c3424">{{ st.value }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:16px">
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <!-- Play history -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid #eee6da">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Play history · last 7 days</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">wire to [dc_daily_attempts]</span>
+                </div>
+                <div style="display:grid; grid-template-columns:130px repeat(7, 1fr); gap:6px; padding:8px 18px 4px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:#6b6257">
+                  <span></span><span style="text-align:center">JUN 28</span><span style="text-align:center">29</span><span style="text-align:center">30</span><span style="text-align:center">JUL 1</span><span style="text-align:center">2</span><span style="text-align:center">3</span><span style="text-align:center">4</span>
+                </div>
+                <sc-for list="{{ sub.playRows }}" as="pr" hint-placeholder-count="7">
+                  <div style="display:grid; grid-template-columns:130px repeat(7, 1fr); gap:6px; padding:3px 18px; align-items:center">
+                    <span style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600"><span style="{{ pr.dotStyle }}"></span>{{ pr.game }}</span>
+                    <sc-for list="{{ pr.cells }}" as="c" hint-placeholder-count="7">
+                      <span style="{{ c.style }}">{{ c.t }}</span>
+                    </sc-for>
+                  </div>
+                </sc-for>
+                <div style="height:12px"></div>
+              </div>
+              <!-- Team memberships -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid #eee6da">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Team memberships</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">wire to [team_memberships]</span>
+                </div>
+                <sc-for list="{{ sub.memberships }}" as="m" hint-placeholder-count="3">
+                  <div style="display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid #f3ede2; font-size:13px">
+                    <span style="font-weight:600; flex:1">{{ m.team }}</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">{{ m.season }}</span>
+                    <span style="{{ m.chipStyle }}">{{ m.role }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <!-- Badges -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Badges</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">wire to [dc_badges]</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:7px">
+                  <sc-for list="{{ sub.badges }}" as="b" hint-placeholder-count="4">
+                    <span style="background:rgba(196,146,42,.12); border:1px solid rgba(196,146,42,.4); color:#94560a; border-radius:99px; padding:5px 11px; font-size:11.5px; font-weight:600">{{ b }}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <!-- Notification prefs -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Notifications</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">[notification_preferences]</span>
+                </div>
+                <sc-for list="{{ sub.notifs }}" as="n" hint-placeholder-count="3">
+                  <div style="display:flex; justify-content:space-between; padding:6px 0; font-size:13px; border-bottom:1px solid #f3ede2">
+                    <span>{{ n.label }}</span><span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:{{ n.color }}">{{ n.value }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <!-- Support notes -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:10px">Support notes</div>
+                <sc-for list="{{ sub.notes }}" as="nt" hint-placeholder-count="2">
+                  <div style="font-size:12.5px; padding:9px 0; border-bottom:1px solid #f3ede2; line-height:1.45">
+                    <div>{{ nt.text }}</div>
+                    <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375; margin-top:4px">{{ nt.meta }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ TEAMS DIRECTORY ════ -->
+      <sc-if value="{{ isTeams }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Teams">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Teams</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 18px">287 teams · {{ scopeName }} · built on <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px">[teams + team_memberships]</span> (canonical — legacy [team_members] not surfaced)</p>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px">
+            <sc-for list="{{ teams }}" as="t" hint-placeholder-count="9">
+              <div onClick="{{ t.open }}" style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px; cursor:pointer" style-hover="border-color:#c4922a">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
+                  <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:16px; line-height:1.25">{{ t.name }}</div>
+                  <span style="{{ t.chipStyle }}">{{ t.status }}</span>
+                </div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.08em; color:#94560a; margin-top:5px">{{ t.company }}</div>
+                <div style="display:flex; gap:16px; margin-top:13px; font-size:12.5px; color:#6b6257">
+                  <span><strong style="color:#141210">#{{ t.rank }}</strong> rank</span>
+                  <span><strong style="color:#141210">{{ t.members }}</strong> members</span>
+                  <span><strong style="color:#141210">{{ t.signals }}</strong> signals</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:7px; margin-top:11px; padding-top:11px; border-top:1px solid #f3ede2; font-size:12px; color:#6b6257">
+                  <span style="width:20px; height:20px; border-radius:50%; background:#eee6da; color:#1c3424; display:grid; place-items:center; font-size:9.5px; font-weight:700">{{ t.capInitials }}</span>
+                  Captain · {{ t.captain }}
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ TEAM DETAIL ════ -->
+      <sc-if value="{{ isTeamDetail }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Team detail">
+          <button onClick="{{ goTeams }}" style="background:none; border:none; color:#94560a; font-size:12.5px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px">← Teams</button>
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px">
+            <div style="flex:1">
+              <div style="display:flex; align-items:center; gap:10px">
+                <h1 style="font-family:'IBM Plex Serif', serif; font-size:24px; font-weight:700; margin:0">{{ team.name }}</h1>
+                <span style="{{ team.chipStyle }}">{{ team.status }}</span>
+              </div>
+              <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257; margin-top:5px">{{ team.company }} · rank #{{ team.rank }} · {{ team.signals }} signals · Season 3</div>
+            </div>
+            <button onClick="{{ reassignCaptain }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Reassign captain</button>
+            <button onClick="{{ renameTeam }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Rename</button>
+            <button onClick="{{ disbandTeam }}" style="background:#9c3b2e; border:none; color:#fff; border-radius:7px; padding:8px 13px; font-weight:600; font-size:12.5px; cursor:pointer">Force disband</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:16px">
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <!-- Roster -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid #eee6da">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Roster · {{ team.members }} of 8</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">roster cap from league rules</span>
+                </div>
+                <sc-for list="{{ team.roster }}" as="r" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid #f3ede2; font-size:13px">
+                    <span style="width:26px; height:26px; border-radius:50%; background:#eee6da; color:#1c3424; display:grid; place-items:center; font-size:10px; font-weight:700; flex:none">{{ r.initials }}</span>
+                    <span style="font-weight:600; flex:1">{{ r.name }}</span>
+                    <sc-if value="{{ r.isCaptain }}" hint-placeholder-val="{{ false }}">
+                      <span style="background:rgba(196,146,42,.14); border:1px solid rgba(196,146,42,.45); color:#94560a; border-radius:99px; padding:2px 9px; font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.08em">CAPTAIN</span>
+                    </sc-if>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ r.streak }}🔥</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ r.signals }} sig</span>
+                    <button onClick="{{ r.remove }}" style="background:none; border:1px solid #e0d7c8; color:#9c3b2e; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:600; cursor:pointer" style-hover="border-color:#9c3b2e">Remove</button>
+                  </div>
+                </sc-for>
+              </div>
+              <!-- Activity -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+                <div style="padding:13px 18px; border-bottom:1px solid #eee6da; font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Trade &amp; Free Agency activity</div>
+                <sc-for list="{{ team.activity }}" as="ta" hint-placeholder-count="4">
+                  <div style="display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid #f3ede2; font-size:12.5px">
+                    <span style="{{ ta.chipStyle }}">{{ ta.kind }}</span>
+                    <span style="flex:1">{{ ta.text }}</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8d8375">{{ ta.when }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <!-- Pending requests -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:6px">Pending membership requests</div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375; margin-bottom:10px">[team_memberships.status = 'pending']</div>
+                <sc-for list="{{ team.pending }}" as="p" hint-placeholder-count="2">
+                  <div style="display:flex; align-items:center; gap:9px; padding:9px 0; border-bottom:1px solid #f3ede2; font-size:13px">
+                    <span style="font-weight:600; flex:1">{{ p.name }}</span>
+                    <button onClick="{{ p.approve }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:6px; padding:5px 11px; font-size:11.5px; font-weight:600; cursor:pointer">Approve</button>
+                    <button onClick="{{ p.deny }}" style="background:none; border:1px solid #e0d7c8; color:#6b6257; border-radius:6px; padding:5px 11px; font-size:11.5px; font-weight:600; cursor:pointer">Deny</button>
+                  </div>
+                </sc-for>
+              </div>
+              <!-- Season history -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:10px">Season history</div>
+                <sc-for list="{{ team.history }}" as="h" hint-placeholder-count="3">
+                  <div style="display:flex; justify-content:space-between; padding:7px 0; font-size:13px; border-bottom:1px solid #f3ede2">
+                    <span>{{ h.season }}</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ h.result }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <!-- Eligibility -->
+              <div style="background:linear-gradient(135deg, #1c3424 0%, #244228 100%); color:#f8f5f0; border-radius:10px; padding:14px 18px; font-size:12.5px; line-height:1.6">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#dab050; margin-bottom:8px">LEAGUE RULES (INHERITED)</div>
+                Roster cap 8 · min 3 to rank · one team per company conference · trades require both captains
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ LEAGUES & CONFERENCES ════ -->
+      <sc-if value="{{ isLeagues }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Leagues and Conferences">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Leagues &amp; Conferences</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 18px">Conferences map to the existing company→team hierarchy: <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px">[teams.group_type = 'company', teams.parent_id]</span></p>
+          <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:16px">
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <sc-for list="{{ conferences }}" as="cf" hint-placeholder-count="4">
+                <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:15px 18px; display:flex; align-items:center; gap:14px">
+                  <span style="width:38px; height:38px; border-radius:9px; background:linear-gradient(135deg, #1c3424, #244228); color:#dab050; display:grid; place-items:center; font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; flex:none">{{ cf.initial }}</span>
+                  <div style="flex:1">
+                    <div style="font-weight:700; font-size:14.5px">{{ cf.name }}</div>
+                    <div style="font-size:12px; color:#6b6257; margin-top:2px">{{ cf.teams }} teams · {{ cf.subs }} subscribers</div>
+                  </div>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">top team · <strong style="color:#141210">{{ cf.top }}</strong></span>
+                  <button onClick="{{ cf.assign }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:6px; padding:6px 11px; font-size:11.5px; font-weight:600; cursor:pointer" style-hover="border-color:#c4922a">Assign teams</button>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:12px">League rules (defaults)</div>
+                <sc-for list="{{ leagueRules }}" as="lr" hint-placeholder-count="5">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3ede2; font-size:13px">
+                    <span>{{ lr.label }}</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; color:#1c3424">{{ lr.value }}</span>
+                  </div>
+                </sc-for>
+                <div style="font-size:11.5px; color:#8d8375; margin-top:10px">Seasons inherit these; per-season overrides in the setup wizard.</div>
+              </div>
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Scoring roll-up per game</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">[dc_period_aggregates]</span>
+                </div>
+                <sc-for list="{{ gameScoring }}" as="gs" hint-placeholder-count="7">
+                  <div style="display:flex; align-items:center; gap:9px; padding:6px 0; border-bottom:1px solid #f3ede2; font-size:12.5px">
+                    <span style="{{ gs.dotStyle }}"></span>
+                    <span style="font-weight:600; flex:1">{{ gs.game }}</span>
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257">{{ gs.rule }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SEASONS ════ -->
+      <sc-if value="{{ isSeasons }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Seasons">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between">
+            <div>
+              <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Seasons</h1>
+              <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+            </div>
+            <button onClick="{{ newSeason }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:7px; padding:9px 16px; font-weight:700; font-size:13px; cursor:pointer" style-hover="background:#244228">+ New season</button>
+          </div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 18px">wire to <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px">[seasons, season_results, season_state]</span></p>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <sc-for list="{{ seasonRows }}" as="se" hint-placeholder-count="4">
+              <div onClick="{{ se.open }}" style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 20px; cursor:pointer" style-hover="border-color:#c4922a">
+                <div style="display:flex; align-items:center; gap:12px">
+                  <div style="flex:1">
+                    <div style="display:flex; align-items:center; gap:10px">
+                      <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:16.5px">{{ se.name }}</span>
+                      <span style="{{ se.chipStyle }}">{{ se.statusLabel }}</span>
+                    </div>
+                    <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257; margin-top:4px">{{ se.dates }} · {{ se.meta }}</div>
+                  </div>
+                  <span style="color:#94560a; font-size:12.5px; font-weight:600">Detail →</span>
+                </div>
+                <sc-if value="{{ se.isActive }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:relative; height:34px; background:#faf7f2; border:1px solid #eee6da; border-radius:7px; margin-top:14px; overflow:hidden">
+                    <sc-for list="{{ se.segments }}" as="sg" hint-placeholder-count="3">
+                      <span style="{{ sg.style }}">{{ sg.label }}</span>
+                    </sc-for>
+                    <span style="position:absolute; top:0; bottom:0; left:86.6%; width:2px; background:#9c3b2e"></span>
+                    <span style="position:absolute; top:2px; left:87.4%; font-family:'IBM Plex Mono', monospace; font-size:9px; color:#9c3b2e">TODAY</span>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SEASON DETAIL ════ -->
+      <sc-if value="{{ isSeasonDetail }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Season detail">
+          <button onClick="{{ goSeasons }}" style="background:none; border:none; color:#94560a; font-size:12.5px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px">← Seasons</button>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:6px">
+            <h1 style="font-family:'IBM Plex Serif', serif; font-size:24px; font-weight:700; margin:0">{{ season.name }}</h1>
+            <span style="{{ season.chipStyle }}">{{ season.statusLabel }}</span>
+          </div>
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257; margin-bottom:20px">{{ season.dates }} · {{ season.meta }} · tz America/Chicago</div>
+
+          <!-- Timeline centerpiece -->
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:18px 20px 22px; margin-bottom:16px">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px">
+              <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Season timeline</span>
+              <div style="display:flex; gap:14px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:#6b6257">
+                <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#c4922a; vertical-align:-1px"></span> TRADING WINDOW</span>
+                <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#325638; vertical-align:-1px"></span> REGULAR PLAY</span>
+                <span><span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#8ca68a; vertical-align:-1px"></span> FREE AGENCY</span>
+              </div>
+            </div>
+            <div style="position:relative; height:58px; background:#faf7f2; border:1px solid #eee6da; border-radius:8px; overflow:visible">
+              <sc-for list="{{ season.segments }}" as="sg" hint-placeholder-count="4">
+                <span style="{{ sg.style }}">{{ sg.label }}</span>
+              </sc-for>
+              <span style="position:absolute; top:-6px; bottom:-6px; left:86.6%; width:2px; background:#9c3b2e; border-radius:2px"></span>
+              <span style="position:absolute; top:-20px; left:84.5%; font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#9c3b2e; font-weight:600">TODAY · JUL 4</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:9px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">
+              <span>JUN 8</span><span>JUN 15</span><span>JUN 22</span><span>JUN 29</span><span>JUL 7</span>
+            </div>
+            <div style="margin-top:12px; font-size:12px; color:#6b6257; background:rgba(140,166,138,.14); border:1px solid rgba(140,166,138,.4); border-radius:7px; padding:9px 13px">
+              Free Agency (Jul 5–9) spans the season boundary — 3 days inside Season 3, 2 days into Season 4. Single-player moves only.
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px">
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:13px 18px; border-bottom:1px solid #eee6da">
+                <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">Standings snapshot</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">wire to [dc_rank_snapshots]</span>
+              </div>
+              <sc-for list="{{ season.standings }}" as="row" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid #f3ede2; font-size:13px">
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; width:26px; color:#94560a">#{{ row.rank }}</span>
+                  <span style="font-weight:600; flex:1">{{ row.team }}</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">{{ row.conference }}</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600">{{ row.signals }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:10px">Windows</div>
+                <sc-for list="{{ season.windows }}" as="w" hint-placeholder-count="3">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3ede2; font-size:13px">
+                    <span>{{ w.label }}</span>
+                    <span style="{{ w.chipStyle }}">{{ w.value }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px">
+                <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:8px">Season close-out</div>
+                <div style="font-size:12.5px; color:#6b6257; line-height:1.55; margin-bottom:12px">Finalizes standings to <span style="font-family:'IBM Plex Mono', monospace; font-size:11px">[season_results]</span>, locks rosters, and queues season-end notifications. Available after Jul 7.</div>
+                <button onClick="{{ closeSeason }}" style="width:100%; background:#faf7f2; border:1px dashed #d8cfbf; color:#8d8375; border-radius:7px; padding:10px; font-weight:600; font-size:12.5px; cursor:not-allowed">Close out Season 3 (locked until end date)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SEASON WIZARD ════ -->
+      <sc-if value="{{ isWizard }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Season setup wizard" style="max-width:760px">
+          <button onClick="{{ goSeasons }}" style="background:none; border:none; color:#94560a; font-size:12.5px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px">← Cancel setup</button>
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">New season</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+          <div style="display:flex; gap:8px; margin-bottom:22px">
+            <sc-for list="{{ wizSteps }}" as="ws" hint-placeholder-count="3">
+              <div style="{{ ws.style }}">
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:10px">{{ ws.num }}</span> {{ ws.label }}
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ wizIs1 }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:22px 24px; display:flex; flex-direction:column; gap:16px">
+              <label style="display:block">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">SEASON NAME</div>
+                <input value="{{ wiz.name }}" onChange="{{ onWizName }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13.5px; background:#faf7f2; outline-color:#c4922a">
+              </label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+                <label>
+                  <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">STARTS ON</div>
+                  <input type="date" value="{{ wiz.start }}" onChange="{{ onWizStart }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13.5px; background:#faf7f2; outline-color:#c4922a">
+                </label>
+                <label>
+                  <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">ENDS ON (30-DAY DEFAULT)</div>
+                  <input type="date" value="{{ wiz.end }}" onChange="{{ onWizEnd }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13.5px; background:#faf7f2; outline-color:#c4922a">
+                </label>
+              </div>
+              <div style="font-size:12px; color:#6b6257; background:#faf7f2; border-radius:7px; padding:10px 13px">Inherits league defaults: roster cap 8, trading window 7d, free agency 5d. Override in the next step.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wizIs2 }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:22px 24px; display:flex; flex-direction:column; gap:16px">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
+                <label>
+                  <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">OPENING TRADING WINDOW (AUTO · FIRST WEEK)</div>
+                  <input value="{{ wiz.tw1 }}" onChange="{{ onWizTw1 }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13px; background:#faf7f2; font-family:'IBM Plex Mono', monospace; outline-color:#c4922a">
+                </label>
+                <label>
+                  <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">CLOSING TRADING WINDOW (AUTO · LAST WEEK)</div>
+                  <input value="{{ wiz.tw2 }}" onChange="{{ onWizTw2 }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13px; background:#faf7f2; font-family:'IBM Plex Mono', monospace; outline-color:#c4922a">
+                </label>
+              </div>
+              <label>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">FREE AGENCY WINDOW (5 DAYS · SPANS SEASON BOUNDARY)</div>
+                <input value="{{ wiz.fa }}" onChange="{{ onWizFa }}" style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; padding:0 12px; font-size:13px; background:#faf7f2; font-family:'IBM Plex Mono', monospace; outline-color:#c4922a">
+              </label>
+              <div style="font-size:12px; color:#6b6257; background:#faf7f2; border-radius:7px; padding:10px 13px">Windows auto-calculate from the season dates; edit to override for this season only. League defaults stay unchanged.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ wizIs3 }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:22px 24px">
+              <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:16px; margin-bottom:4px">{{ wiz.name }}</div>
+              <div style="font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:#6b6257; margin-bottom:16px">{{ wiz.start }} → {{ wiz.end }} · created as DRAFT</div>
+              <div style="position:relative; height:46px; background:#faf7f2; border:1px solid #eee6da; border-radius:8px; margin-bottom:10px">
+                <span style="position:absolute; left:0%; width:23%; top:0; bottom:0; background:#c4922a; color:#1c3424; border-radius:7px 0 0 7px; display:grid; place-items:center; font-family:'IBM Plex Mono', monospace; font-size:9.5px; font-weight:600">TRADING WK 1</span>
+                <span style="position:absolute; left:23%; width:54%; top:0; bottom:0; background:#325638; color:#f8f5f0; display:grid; place-items:center; font-family:'IBM Plex Mono', monospace; font-size:9.5px">REGULAR PLAY</span>
+                <span style="position:absolute; left:77%; width:23%; top:0; bottom:0; background:#c4922a; color:#1c3424; border-radius:0 7px 7px 0; display:grid; place-items:center; font-family:'IBM Plex Mono', monospace; font-size:9.5px; font-weight:600">TRADING WK 4+</span>
+                <span style="position:absolute; left:90%; width:16%; top:32px; height:20px; background:#8ca68a; color:#1c3424; border-radius:5px; display:grid; place-items:center; font-family:'IBM Plex Mono', monospace; font-size:9px; font-weight:600; box-shadow:0 1px 3px rgba(20,18,16,.2)">FREE AGENCY</span>
+              </div>
+              <div style="height:16px"></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; font-size:13px">
+                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f3ede2; padding:7px 0"><span style="color:#6b6257">Opening trading window</span><span style="font-family:'IBM Plex Mono', monospace; font-size:12px">{{ wiz.tw1 }}</span></div>
+                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f3ede2; padding:7px 0"><span style="color:#6b6257">Closing trading window</span><span style="font-family:'IBM Plex Mono', monospace; font-size:12px">{{ wiz.tw2 }}</span></div>
+                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f3ede2; padding:7px 0"><span style="color:#6b6257">Free agency</span><span style="font-family:'IBM Plex Mono', monospace; font-size:12px">{{ wiz.fa }}</span></div>
+                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #f3ede2; padding:7px 0"><span style="color:#6b6257">Roster cap</span><span style="font-family:'IBM Plex Mono', monospace; font-size:12px">8 (inherited)</span></div>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; justify-content:space-between; margin-top:18px">
+            <button onClick="{{ wizBack }}" style="{{ wizBackStyle }}">← Back</button>
+            <sc-if value="{{ wizNotLast }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ wizNext }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:7px; padding:10px 22px; font-weight:700; font-size:13px; cursor:pointer" style-hover="background:#244228">Continue →</button>
+            </sc-if>
+            <sc-if value="{{ wizIs3 }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ wizCreate }}" style="background:#c4922a; color:#1c3424; border:none; border-radius:7px; padding:10px 22px; font-weight:700; font-size:13px; cursor:pointer" style-hover="background:#dab050">Create season (draft)</button>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ TRADING & FREE AGENCY ════ -->
+      <sc-if value="{{ isTrading }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Trading and Free Agency">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Trading Window &amp; Free Agency</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+
+          <!-- Window status panel -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:22px">
+            <div style="background:linear-gradient(135deg, #1c3424 0%, #244228 100%); color:#f8f5f0; border-radius:10px; padding:16px 20px; display:flex; align-items:center; gap:14px">
+              <span style="width:10px; height:10px; border-radius:50%; background:#dab050; box-shadow:0 0 0 4px rgba(218,176,80,.25); flex:none"></span>
+              <div style="flex:1">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#a6bca4">TRADING WINDOW · SEASON 3</div>
+                <div style="font-weight:700; font-size:16px; margin-top:3px">OPEN · closes Jul 7</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:19px; font-weight:600; color:#dab050">3d 05h</div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:.1em; color:#a6bca4">{{ pendingTradeCount }} PENDING</div>
+              </div>
+            </div>
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 20px; display:flex; align-items:center; gap:14px">
+              <span style="width:10px; height:10px; border-radius:50%; background:#b2a898; flex:none"></span>
+              <div style="flex:1">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.12em; color:#6b6257">FREE AGENCY · S3 → S4 BOUNDARY</div>
+                <div style="font-weight:700; font-size:16px; margin-top:3px; color:#141210">Opens Jul 5 · runs 5 days</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:19px; font-weight:600; color:#94560a">0d 19h</div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:.1em; color:#8d8375">UNTIL OPEN</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trade review queue -->
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px">
+            <h2 style="font-family:'IBM Plex Serif', serif; font-size:17px; font-weight:700; margin:0">Trade review queue</h2>
+            <div style="display:flex; gap:14px; align-items:baseline">
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">two-party team swaps · auto-approve in 24h unless held</span>
+              <button onClick="{{ forceTrade }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:6px; padding:6px 12px; font-size:11.5px; font-weight:600; cursor:pointer" style-hover="border-color:#c4922a">Force a trade (out-of-window)</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:26px">
+            <sc-for list="{{ trades }}" as="tr" hint-placeholder-count="3">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 20px">
+                <div style="display:flex; align-items:center; gap:18px">
+                  <div style="flex:1; display:grid; grid-template-columns:1fr 44px 1fr; gap:10px; align-items:center">
+                    <div>
+                      <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.1em; color:#6b6257">{{ tr.teamA }} SENDS</div>
+                      <div style="font-weight:700; font-size:14.5px; margin-top:3px">{{ tr.playerA }}</div>
+                      <div style="font-size:11.5px; color:#6b6257">{{ tr.metaA }}</div>
+                    </div>
+                    <div style="text-align:center; font-size:19px; color:#c4922a">⇄</div>
+                    <div style="text-align:right">
+                      <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:.1em; color:#6b6257">{{ tr.teamB }} SENDS</div>
+                      <div style="font-weight:700; font-size:14.5px; margin-top:3px">{{ tr.playerB }}</div>
+                      <div style="font-size:11.5px; color:#6b6257">{{ tr.metaB }}</div>
+                    </div>
+                  </div>
+                  <div style="width:1px; align-self:stretch; background:#eee6da"></div>
+                  <div style="width:150px; flex:none">
+                    <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">SUBMITTED {{ tr.submitted }}</div>
+                    <div style="font-family:'IBM Plex Mono', monospace; font-size:12px; color:#94560a; font-weight:600; margin-top:3px">auto-approves in {{ tr.autoIn }}</div>
+                    <sc-if value="{{ tr.flagged }}" hint-placeholder-val="{{ false }}">
+                      <span style="display:inline-block; margin-top:6px; background:rgba(156,59,46,.1); border:1px solid rgba(156,59,46,.35); color:#9c3b2e; border-radius:99px; padding:2px 9px; font-family:'IBM Plex Mono', monospace; font-size:9.5px">FLAGGED</span>
+                    </sc-if>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:7px; flex:none">
+                    <button onClick="{{ tr.approve }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:6px; padding:7px 16px; font-size:12px; font-weight:600; cursor:pointer" style-hover="background:#244228">Approve</button>
+                    <button onClick="{{ tr.reject }}" style="background:#fff; border:1px solid #d8cfbf; color:#9c3b2e; border-radius:6px; padding:7px 16px; font-size:12px; font-weight:600; cursor:pointer" style-hover="border-color:#9c3b2e">Reject</button>
+                    <button onClick="{{ tr.flag }}" style="background:none; border:none; color:#94560a; font-size:11.5px; font-weight:600; cursor:pointer; padding:0">Flag for dispute</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noTrades }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border:1px dashed #d8cfbf; border-radius:10px; padding:26px; text-align:center; color:#8d8375; font-size:13px">Queue clear — no pending trades.</div>
+            </sc-if>
+          </div>
+
+          <!-- FA feed -->
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px">
+            <h2 style="font-family:'IBM Plex Serif', serif; font-size:17px; font-weight:700; margin:0">Free agency activity · last window (S2 → S3)</h2>
+            <button onClick="{{ addFreeAgent }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:6px; padding:6px 12px; font-size:11.5px; font-weight:600; cursor:pointer" style-hover="border-color:#c4922a">Manually add/remove free agent</button>
+          </div>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+            <div style="display:grid; grid-template-columns:110px 1.3fr 1fr 1fr 90px; gap:10px; padding:10px 16px; border-bottom:1px solid #eee6da; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.1em; color:#6b6257">
+              <span>WHEN</span><span>SUBSCRIBER</span><span>FROM</span><span>TO</span><span></span>
+            </div>
+            <sc-for list="{{ faMoves }}" as="fa" hint-placeholder-count="6">
+              <div style="display:grid; grid-template-columns:110px 1.3fr 1fr 1fr 90px; gap:10px; padding:10px 16px; border-bottom:1px solid #f3ede2; font-size:13px; align-items:center">
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">{{ fa.when }}</span>
+                <span style="font-weight:600">{{ fa.who }}</span>
+                <span style="color:#6b6257">{{ fa.from }}</span>
+                <span>{{ fa.to }}</span>
+                <button onClick="{{ fa.reverse }}" style="background:none; border:1px solid #e0d7c8; color:#9c3b2e; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:600; cursor:pointer; justify-self:end" style-hover="border-color:#9c3b2e">Reverse</button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ PUZZLE & HINT ADMIN ════ -->
+      <sc-if value="{{ isPuzzles }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Puzzle and Hint Admin">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between">
+            <div>
+              <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Puzzle &amp; Hint Admin</h1>
+              <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+            </div>
+            <div style="display:flex; gap:8px">
+              <button onClick="{{ resyncRange }}" style="background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:8px 14px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Resync date range</button>
+              <a href="https://airtable.com/appxfti7VuoHYUeu6/tbliJaRmctbIWJC43" target="_blank" style="background:#1c3424; color:#f8f5f0; border-radius:7px; padding:8px 14px; font-weight:600; font-size:12.5px; text-decoration:none">Open Puzzle Bank ↗</a>
+            </div>
+          </div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 18px">Airtable authors → Supabase caches via <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px">[dc_daily_page_content]</span> keyed by puzzle_date. Airtable is never in the hot path. Last full sync <strong style="color:#1c3424">today 06:00 CT</strong>.</p>
+
+          <div style="display:grid; grid-template-columns:1.7fr 1fr; gap:16px">
+            <!-- Calendar -->
+            <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:16px 18px">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+                <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">July 2026</span>
+                <div style="display:flex; gap:12px; font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#6b6257">
+                  <span><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#4f6b4d; vertical-align:0"></span> PUBLISHED</span>
+                  <span><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#c4922a; vertical-align:0"></span> SYNCED</span>
+                  <span><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#9c3b2e; vertical-align:0"></span> MISSING</span>
+                  <span><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#d8cfbf; vertical-align:0"></span> UNAUTHORED</span>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#8d8375; text-align:center; margin-bottom:6px">
+                <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px">
+                <sc-for list="{{ calDays }}" as="d" hint-placeholder-count="35">
+                  <div onClick="{{ d.pick }}" style="{{ d.style }}" style-hover="border-color:#c4922a">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline">
+                      <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600">{{ d.num }}</span>
+                      <span style="font-family:'IBM Plex Mono', monospace; font-size:8.5px; color:#8d8375">{{ d.tag }}</span>
+                    </div>
+                    <div style="display:flex; gap:3px; flex-wrap:wrap; margin-top:6px">
+                      <sc-for list="{{ d.dots }}" as="dot" hint-placeholder-count="7">
+                        <span style="{{ dot }}"></span>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <!-- Day detail -->
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+                <div style="padding:14px 18px; border-bottom:1px solid #eee6da">
+                  <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">{{ dayTitle }}</div>
+                  <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375; margin-top:3px">{{ daySub }}</div>
+                </div>
+                <sc-for list="{{ dayGames }}" as="dg" hint-placeholder-count="7">
+                  <div style="display:flex; align-items:center; gap:10px; padding:9px 18px; border-bottom:1px solid #f3ede2; font-size:12.5px">
+                    <span style="{{ dg.dotStyle }}"></span>
+                    <span style="font-weight:600; width:92px; flex:none">{{ dg.game }}</span>
+                    <span style="flex:1; color:{{ dg.fieldColor }}">{{ dg.fields }}</span>
+                    <a href="https://airtable.com/appxfti7VuoHYUeu6/tbliJaRmctbIWJC43" target="_blank" style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#94560a; text-decoration:none; flex:none">Airtable ↗</a>
+                  </div>
+                </sc-for>
+                <div style="display:flex; gap:8px; padding:13px 18px">
+                  <button onClick="{{ resyncDay }}" style="flex:1; background:#1c3424; color:#f8f5f0; border:none; border-radius:7px; padding:9px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="background:#244228">Resync from Airtable</button>
+                  <button onClick="{{ previewDay }}" style="flex:1; background:#fff; border:1px solid #d8cfbf; color:#1c3424; border-radius:7px; padding:9px; font-weight:600; font-size:12.5px; cursor:pointer" style-hover="border-color:#c4922a">Preview as subscriber</button>
+                </div>
+              </div>
+              <!-- Domain ranking -->
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:14px 18px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px">
+                  <span style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px">IDF domain ranking</span>
+                  <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">per FAR-178 · current-events driven</span>
+                </div>
+                <div style="font-size:11.5px; color:#8d8375; margin-bottom:10px">Active domain weighting for upcoming days</div>
+                <sc-for list="{{ domains }}" as="dm" hint-placeholder-count="4">
+                  <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #f3ede2; font-size:12.5px">
+                    <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#94560a; width:18px">{{ dm.rank }}</span>
+                    <span style="font-weight:600; flex:1">{{ dm.name }}</span>
+                    <span style="width:90px; height:6px; background:#f3ede2; border-radius:99px; overflow:hidden; flex:none"><span style="{{ dm.barStyle }}"></span></span>
+                    <button onClick="{{ dm.adjust }}" style="background:none; border:none; color:#94560a; font-size:11px; font-weight:600; cursor:pointer; padding:0">Adjust</button>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ ANNOUNCEMENTS ════ -->
+      <sc-if value="{{ isAnnounce }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Announcements" style="max-width:860px">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Announcements &amp; Broadcast</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:20px 22px; margin-bottom:20px">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px">
+              <label>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">AUDIENCE</div>
+                <select style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; background:#faf7f2; padding:0 10px; font-size:13px">
+                  <option>Platform-wide (5,204 subscribers)</option>
+                  <option>Season 3 participants (3,187)</option>
+                  <option>Specific team…</option>
+                </select>
+              </label>
+              <label>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">CHANNELS</div>
+                <select style="width:100%; height:38px; border:1px solid #d8cfbf; border-radius:7px; background:#faf7f2; padding:0 10px; font-size:13px">
+                  <option>Email + SMS (respects preferences)</option>
+                  <option>Email only</option>
+                  <option>SMS only</option>
+                </select>
+              </label>
+            </div>
+            <textarea value="{{ announceText }}" onChange="{{ onAnnounceText }}" placeholder="Compose broadcast… e.g. Trading Window closes Sunday at midnight CT." style="width:100%; min-height:96px; border:1px solid #d8cfbf; border-radius:7px; padding:11px 12px; font-size:13.5px; background:#faf7f2; resize:vertical; outline-color:#c4922a"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px">
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; color:#8d8375">delivery honors [notification_preferences]</span>
+              <button onClick="{{ sendAnnounce }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:7px; padding:9px 18px; font-weight:700; font-size:13px; cursor:pointer" style-hover="background:#244228">Send broadcast</button>
+            </div>
+          </div>
+          <h2 style="font-family:'IBM Plex Serif', serif; font-size:16px; font-weight:700; margin:0 0 12px">Sent</h2>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+            <sc-for list="{{ sentAnnouncements }}" as="an" hint-placeholder-count="3">
+              <div style="padding:13px 18px; border-bottom:1px solid #f3ede2">
+                <div style="font-size:13.5px; font-weight:600">{{ an.text }}</div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#8d8375; margin-top:4px">{{ an.meta }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ AUDIT LOG ════ -->
+      <sc-if value="{{ isAudit }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Audit Log">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Audit Log</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 0"></div>
+          <p style="font-size:13px; color:#6b6257; margin:10px 0 16px">Every override, attributed and reversible where possible. Net-new table — propose <span style="font-family:'IBM Plex Mono', monospace; font-size:11.5px">[lo_audit_log]</span>.</p>
+          <div style="display:flex; gap:8px; margin-bottom:14px">
+            <sc-for list="{{ auditFilters }}" as="af" hint-placeholder-count="6">
+              <button onClick="{{ af.set }}" style="{{ af.style }}">{{ af.label }}</button>
+            </sc-for>
+          </div>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden">
+            <div style="display:grid; grid-template-columns:130px 120px 110px 1.7fr 1.3fr 80px; gap:10px; padding:10px 16px; border-bottom:1px solid #eee6da; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.1em; color:#6b6257">
+              <span>WHEN</span><span>STAFF</span><span>DOMAIN</span><span>ACTION</span><span>REASON</span><span></span>
+            </div>
+            <sc-for list="{{ auditRows }}" as="au" hint-placeholder-count="10">
+              <div style="display:grid; grid-template-columns:130px 120px 110px 1.7fr 1.3fr 80px; gap:10px; padding:11px 16px; border-bottom:1px solid #f3ede2; font-size:12.5px; align-items:center">
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">{{ au.when }}</span>
+                <span style="font-weight:600">{{ au.staff }}</span>
+                <span><span style="{{ au.chipStyle }}">{{ au.domain }}</span></span>
+                <span style="line-height:1.4">{{ au.action }}</span>
+                <span style="color:#6b6257; font-style:italic; line-height:1.4">"{{ au.reason }}"</span>
+                <sc-if value="{{ au.reversible }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ au.revert }}" style="background:none; border:1px solid #e0d7c8; color:#9c3b2e; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:600; cursor:pointer; justify-self:end" style-hover="border-color:#9c3b2e">Revert</button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ DISPUTES ════ -->
+      <sc-if value="{{ isDisputes }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Disputes and Flags" style="max-width:900px">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Disputes &amp; Flags</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <sc-for list="{{ disputes }}" as="dp" hint-placeholder-count="3">
+              <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:15px 18px; display:flex; gap:14px; align-items:flex-start">
+                <span style="{{ dp.chipStyle }}">{{ dp.status }}</span>
+                <div style="flex:1">
+                  <div style="font-weight:600; font-size:13.5px; line-height:1.4">{{ dp.title }}</div>
+                  <div style="font-size:12px; color:#6b6257; margin-top:3px">{{ dp.meta }}</div>
+                </div>
+                <button onClick="{{ dp.resolve }}" style="background:#1c3424; color:#f8f5f0; border:none; border-radius:6px; padding:6px 13px; font-size:11.5px; font-weight:600; cursor:pointer; flex:none">Resolve</button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ STAFF ════ -->
+      <sc-if value="{{ isStaff }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Staff and Permissions" style="max-width:760px">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Staff &amp; Permissions</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; overflow:hidden; margin-bottom:14px">
+            <div style="display:flex; align-items:center; gap:14px; padding:15px 18px">
+              <span style="width:40px; height:40px; border-radius:50%; background:#1c3424; color:#dab050; display:grid; place-items:center; font-weight:700; font-size:14px">MM</span>
+              <div style="flex:1">
+                <div style="font-weight:700; font-size:14px">Myke Miller</div>
+                <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; color:#6b6257">mykemiller@gmail.com</div>
+              </div>
+              <span style="background:rgba(196,146,42,.14); border:1px solid rgba(196,146,42,.45); color:#94560a; border-radius:99px; padding:4px 12px; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.08em">COMMISSIONER</span>
+            </div>
+          </div>
+          <button onClick="{{ inviteStaff }}" style="background:#fff; border:1px dashed #d8cfbf; color:#6b6257; border-radius:10px; padding:14px; width:100%; font-weight:600; font-size:13px; cursor:pointer" style-hover="border-color:#c4922a">+ Invite staff member</button>
+          <div style="margin-top:16px; font-size:12.5px; color:#6b6257; background:rgba(148,86,10,.07); border:1px solid rgba(148,86,10,.25); border-radius:8px; padding:12px 15px; line-height:1.55">
+            <strong style="color:#94560a">Open question for engineering:</strong> MVP ships a single "League Office" role (full Commissioner). Role tiers (read-only support vs Commissioner) are designed for but deferred — the read-only mode toggle in Tweaks previews the support-staff experience.
+          </div>
+        </section>
+      </sc-if>
+
+      <!-- ════ SETTINGS ════ -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <section data-screen-label="Settings" style="max-width:640px">
+          <h1 style="font-family:'IBM Plex Serif', serif; font-size:26px; font-weight:700; margin:0">Settings</h1>
+          <div style="height:5px; width:64px; border-top:3px solid #1c3424; border-bottom:1px solid #c4922a; margin:12px 0 22px"></div>
+          <div style="background:#fff; border:1px solid #e5ddd0; border-radius:10px; padding:18px 20px">
+            <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:15px; margin-bottom:12px">Platform defaults</div>
+            <sc-for list="{{ leagueRules }}" as="lr" hint-placeholder-count="5">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #f3ede2; font-size:13px">
+                <span>{{ lr.label }}</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; color:#1c3424">{{ lr.value }}</span>
+              </div>
+            </sc-for>
+            <div style="font-size:11.5px; color:#8d8375; margin-top:12px">Editing these changes defaults for future seasons only. Active seasons keep their configured values.</div>
+          </div>
+        </section>
+      </sc-if>
+
+    </main>
+  </div>
+
+  <!-- ══════════ CONFIRM MODAL ══════════ -->
+  <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; inset:0; background:rgba(20,18,16,.45); display:grid; place-items:center; z-index:60">
+      <div style="width:460px; background:#fff; border-radius:12px; padding:22px 24px; box-shadow:0 20px 60px rgba(20,18,16,.3)">
+        <div style="font-family:'IBM Plex Serif', serif; font-weight:700; font-size:17px; color:{{ modal.titleColor }}">{{ modal.title }}</div>
+        <div style="font-size:13px; color:#6b6257; line-height:1.55; margin:8px 0 14px">{{ modal.desc }}</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.12em; color:#6b6257; margin-bottom:6px">REASON (REQUIRED — WRITES TO AUDIT LOG)</div>
+        <textarea value="{{ modalReason }}" onChange="{{ onModalReason }}" placeholder="Why is this override needed?" style="width:100%; min-height:74px; border:1px solid #d8cfbf; border-radius:7px; padding:10px 12px; font-size:13px; background:#faf7f2; resize:vertical; outline-color:#c4922a"></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:9px; margin-top:16px">
+          <button onClick="{{ modalCancel }}" style="background:#fff; border:1px solid #d8cfbf; color:#6b6257; border-radius:7px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer">Cancel</button>
+          <button onClick="{{ modalConfirm }}" style="{{ modalConfirmStyle }}">{{ modal.actionLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Toast -->
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1c3424; color:#f8f5f0; border:1px solid rgba(196,146,42,.5); border-radius:9px; padding:11px 20px; font-size:13px; font-weight:600; z-index:70; box-shadow:0 8px 30px rgba(20,18,16,.3)">{{ toast }}</div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;readOnlyMode&quot;: {
+    &quot;editor&quot;: &quot;boolean&quot;,
+    &quot;default&quot;: false,
+    &quot;tsType&quot;: &quot;boolean&quot;,
+    &quot;section&quot;: &quot;Permissions preview&quot;,
+    &quot;description&quot;: &quot;Preview the read-only support-staff role — destructive actions are blocked&quot;
+  }
+}">
+class Component extends DCLogic {
+  state = {
+    route: 'dashboard',
+    search: '',
+    seasonScope: 's3',
+    subFilter: 'All',
+    auditFilter: 'All domains',
+    selected: {},
+    selectedSub: null,
+    selectedTeam: null,
+    selectedSeason: null,
+    selectedDay: 4,
+    wizStep: 1,
+    wiz: { name: 'Season 4 — Load Growth', start: '2026-07-08', end: '2026-08-06', tw1: 'Jul 8 – Jul 14', tw2: 'Jul 31 – Aug 6', fa: 'Aug 4 – Aug 8' },
+    announceText: '',
+    modal: null,
+    modalReason: '',
+    toast: '',
+    trades: null,
+    audit: null,
+  };
+
+  // ── helpers ──────────────────────────────────────────────
+  chip(kind) {
+    const m = {
+      active:   ['#4f6b4d', 'rgba(79,107,77,.12)',  'rgba(79,107,77,.35)'],
+      open:     ['#4f6b4d', 'rgba(79,107,77,.12)',  'rgba(79,107,77,.35)'],
+      healthy:  ['#4f6b4d', 'rgba(79,107,77,.12)',  'rgba(79,107,77,.35)'],
+      pending:  ['#94560a', 'rgba(148,86,10,.1)',   'rgba(148,86,10,.35)'],
+      trading:  ['#94560a', 'rgba(196,146,42,.14)', 'rgba(196,146,42,.45)'],
+      paused:   ['#94560a', 'rgba(148,86,10,.1)',   'rgba(148,86,10,.35)'],
+      flagged:  ['#9c3b2e', 'rgba(156,59,46,.1)',   'rgba(156,59,46,.35)'],
+      banned:   ['#9c3b2e', 'rgba(156,59,46,.1)',   'rgba(156,59,46,.35)'],
+      missing:  ['#9c3b2e', 'rgba(156,59,46,.1)',   'rgba(156,59,46,.35)'],
+      draft:    ['#6b6257', 'rgba(178,168,152,.18)','rgba(178,168,152,.5)'],
+      closed:   ['#6b6257', 'rgba(178,168,152,.18)','rgba(178,168,152,.5)'],
+      archived: ['#6b6257', 'rgba(178,168,152,.18)','rgba(178,168,152,.5)'],
+      captain:  ['#94560a', 'rgba(196,146,42,.14)', 'rgba(196,146,42,.45)'],
+      member:   ['#6b6257', 'rgba(178,168,152,.14)','rgba(178,168,152,.4)'],
+    }[kind] || ['#6b6257', 'rgba(178,168,152,.18)', 'rgba(178,168,152,.5)'];
+    return { color: m[0], background: m[1], border: '1px solid ' + m[2], borderRadius: 99,
+      padding: '2px 9px', fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5,
+      letterSpacing: '.08em', textTransform: 'uppercase', whiteSpace: 'nowrap', display: 'inline-block' };
+  }
+  dot(color, glow) {
+    return { width: 8, height: 8, borderRadius: '50%', background: color, flex: 'none', display: 'inline-block',
+      boxShadow: glow ? '0 0 0 2px rgba(20,18,16,.06)' : 'none' };
+  }
+  logAudit(domain, action, reason) {
+    const rows = this.getAudit();
+    this.setState({ audit: [{ when: 'Just now', staff: 'Myke Miller', domain, action, reason: reason || '—', reversible: true }, ...rows] });
+  }
+  pop(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+  guard(fn) {
+    return (...a) => {
+      if (this.props.readOnlyMode) { this.pop('Read-only mode — action blocked (support role)'); return; }
+      fn(...a);
+    };
+  }
+  openModal(cfg) { this.setState({ modal: cfg, modalReason: '' }); }
+
+  // ── static data ──────────────────────────────────────────
+  get GAMES() {
+    return [
+      ['Rackl', '#00ffc8'], ['Circuit', '#00cfff'], ['Dark Fiber', '#bf5fff'], ['Frequency', '#ff6b00'],
+      ['The Stack', '#ffe600'], ['Signal Drop', '#ff2d78'], ['The Brief', '#b8ff00'],
+    ];
+  }
+  get SUBS() {
+    return [
+      { id: 1, name: 'Dana Okafor',    handle: 'gridwitch',   email: 'dana.okafor@heliostr.com',   status: 'active', team: 'Substation Nine',   streak: 41, lastPlay: 'Today 07:12',  joined: 'Feb 2026' },
+      { id: 2, name: 'Priya Raman',    handle: 'priyawatts',  email: 'p.raman@vantagegrid.io',     status: 'active', team: 'The Load Balancers', streak: 33, lastPlay: 'Today 06:48',  joined: 'Jan 2026' },
+      { id: 3, name: 'Marcus Webb',    handle: 'darkfibermw', email: 'mwebb@corvusdc.com',         status: 'active', team: 'Corvus Colo Crew',   streak: 27, lastPlay: 'Today 08:03',  joined: 'Mar 2026' },
+      { id: 4, name: 'Elena Vasquez',  handle: 'megawattel',  email: 'elena.v@heliostr.com',       status: 'flagged', team: 'Substation Nine',  streak: 19, lastPlay: 'Yesterday',    joined: 'Feb 2026' },
+      { id: 5, name: 'Tom Achebe',     handle: 'tachebe',     email: 'tom.achebe@gmail.com',       status: 'active', team: 'Peak Shavers',       streak: 22, lastPlay: 'Today 06:15',  joined: 'Apr 2026' },
+      { id: 6, name: 'Sarah Lindqvist',handle: 'coolingtower',email: 's.lindqvist@nordheat.se',    status: 'paused', team: '—',                  streak: 0,  lastPlay: 'Jun 19',       joined: 'Jan 2026' },
+      { id: 7, name: 'Jae-won Park',   handle: 'jwpark',      email: 'jaewon@vantagegrid.io',      status: 'active', team: 'The Load Balancers', streak: 15, lastPlay: 'Today 07:55',  joined: 'May 2026' },
+      { id: 8, name: 'Ruth Adler',     handle: 'radler',      email: 'ruth.adler@pmail.com',       status: 'active', team: 'Peak Shavers',       streak: 30, lastPlay: 'Yesterday',    joined: 'Feb 2026' },
+      { id: 9, name: 'Diego Fuentes',  handle: 'transformr',  email: 'dfuentes@corvusdc.com',      status: 'active', team: 'Corvus Colo Crew',   streak: 12, lastPlay: 'Today 09:20',  joined: 'Jun 2026' },
+      { id: 10,name: 'Amara Diallo',   handle: 'amaradi',     email: 'amara.d@gridsense.co',       status: 'active', team: 'Latency Lords',      streak: 25, lastPlay: 'Today 05:58',  joined: 'Mar 2026' },
+      { id: 11,name: 'Ken Yamada',     handle: 'kyamada',     email: 'ken.y@gridsense.co',         status: 'banned', team: '—',                  streak: 0,  lastPlay: 'Jun 02',       joined: 'Jan 2026' },
+      { id: 12,name: 'Lucy Hargreaves',handle: 'lhargreaves', email: 'lucy.h@nordheat.se',         status: 'active', team: 'Latency Lords',      streak: 8,  lastPlay: 'Today 08:41',  joined: 'Jun 2026' },
+    ];
+  }
+  get TEAMS() {
+    return [
+      { id: 1, name: 'Substation Nine',    company: 'HELIOS TRANSMISSION',  captain: 'Dana Okafor',    members: 7, rank: 1, signals: 2184, status: 'active' },
+      { id: 2, name: 'The Load Balancers', company: 'VANTAGE GRID',         captain: 'Priya Raman',    members: 8, rank: 2, signals: 2091, status: 'active' },
+      { id: 3, name: 'Corvus Colo Crew',   company: 'CORVUS DATACENTERS',   captain: 'Marcus Webb',    members: 6, rank: 3, signals: 1967, status: 'active' },
+      { id: 4, name: 'Peak Shavers',       company: 'INDEPENDENT',          captain: 'Ruth Adler',     members: 5, rank: 4, signals: 1840, status: 'active' },
+      { id: 5, name: 'Latency Lords',      company: 'GRIDSENSE',            captain: 'Amara Diallo',   members: 6, rank: 5, signals: 1755, status: 'active' },
+      { id: 6, name: 'Thermal Runaways',   company: 'NORDHEAT',             captain: 'Sarah Lindqvist',members: 4, rank: 8, signals: 1521, status: 'flagged' },
+      { id: 7, name: 'The Interconnects',  company: 'VANTAGE GRID',         captain: 'Jae-won Park',   members: 5, rank: 6, signals: 1698, status: 'active' },
+      { id: 8, name: 'Redundant Array',    company: 'CORVUS DATACENTERS',   captain: 'Diego Fuentes',  members: 3, rank: 11, signals: 1204, status: 'active' },
+      { id: 9, name: 'Watt Knots',         company: 'INDEPENDENT',          captain: 'Tom Achebe',     members: 4, rank: 9, signals: 1433, status: 'archived' },
+    ];
+  }
+  get SEASONS() {
+    return [
+      { id: 's4', name: 'Season 4 — Load Growth', dates: 'Jul 8 – Aug 6, 2026', status: 'draft',  meta: 'windows auto-set · 0 teams enrolled' },
+      { id: 's3', name: 'Season 3 — Grid Parity', dates: 'Jun 8 – Jul 7, 2026', status: 'trading', meta: '287 teams · 3,187 playing · trading window open', isActive: true },
+      { id: 's2', name: 'Season 2 — Power Crunch', dates: 'May 4 – Jun 2, 2026', status: 'closed', meta: 'champion · Substation Nine' },
+      { id: 's1', name: 'Season 1 — First Light',  dates: 'Mar 30 – Apr 28, 2026', status: 'closed', meta: 'champion · The Load Balancers' },
+    ];
+  }
+  getTrades() {
+    if (this.state.trades) return this.state.trades;
+    return [
+      { id: 1, teamA: 'SUBSTATION NINE', playerA: 'Elena Vasquez', metaA: '19🔥 · 312 signals', teamB: 'PEAK SHAVERS', playerB: 'Tom Achebe', metaB: '22🔥 · 297 signals', submitted: 'TODAY 06:10', autoIn: '18h 22m', flagged: true },
+      { id: 2, teamA: 'THE LOAD BALANCERS', playerA: 'Jae-won Park', metaA: '15🔥 · 268 signals', teamB: 'THE INTERCONNECTS', playerB: 'Mia Torres', metaB: '11🔥 · 244 signals', submitted: 'TODAY 04:37', autoIn: '16h 49m', flagged: false },
+      { id: 3, teamA: 'CORVUS COLO CREW', playerA: 'Diego Fuentes', metaA: '12🔥 · 231 signals', teamB: 'REDUNDANT ARRAY', playerB: 'Ana Petrov', metaB: '14🔥 · 226 signals', submitted: 'YESTERDAY 22:15', autoIn: '10h 27m', flagged: false },
+      { id: 4, teamA: 'LATENCY LORDS', playerA: 'Lucy Hargreaves', metaA: '8🔥 · 156 signals', teamB: 'THERMAL RUNAWAYS', playerB: 'Omar Said', metaB: '9🔥 · 149 signals', submitted: 'YESTERDAY 19:02', autoIn: '7h 14m', flagged: false },
+    ];
+  }
+  getAudit() {
+    if (this.state.audit) return this.state.audit;
+    return [
+      { when: 'Today 08:12', staff: 'Myke Miller', domain: 'trades',      action: 'Rejected trade #1082 (Watt Knots ⇄ Thermal Runaways)', reason: 'Collusion pattern — same IP on both captain accounts', reversible: false },
+      { when: 'Today 07:40', staff: 'Myke Miller', domain: 'subscribers', action: 'Score correction · @gridwitch · Jul 2 Circuit 0 → 38',  reason: 'Verified sync failure during 06:00 cache refresh', reversible: true },
+      { when: 'Yesterday',   staff: 'Myke Miller', domain: 'teams',       action: 'Captain reassigned · Thermal Runaways → Sarah Lindqvist', reason: 'Previous captain unresponsive 14+ days', reversible: true },
+      { when: 'Yesterday',   staff: 'Myke Miller', domain: 'puzzles',     action: 'Manual resync · Jul 3 · all 7 games from Airtable',       reason: 'Answer Explanation missing on The Brief', reversible: false },
+      { when: 'Jul 1',       staff: 'Myke Miller', domain: 'seasons',     action: 'Trading Window opened · Season 3 closing window',          reason: 'Scheduled — last week of season', reversible: false },
+      { when: 'Jun 29',      staff: 'Myke Miller', domain: 'subscribers', action: 'Account paused · @coolingtower',                            reason: 'Subscriber request via support', reversible: true },
+      { when: 'Jun 27',      staff: 'Myke Miller', domain: 'trades',      action: 'Trade force-approved out-of-window · #1041',                reason: 'Dispute resolution per FAR ticket', reversible: true },
+      { when: 'Jun 25',      staff: 'Myke Miller', domain: 'teams',       action: 'Team archived · Watt Knots',                                reason: 'Below 3-member minimum for 2 weeks', reversible: true },
+      { when: 'Jun 22',      staff: 'Myke Miller', domain: 'broadcast',   action: 'Broadcast sent · Season 3 midpoint standings · 3,187 recipients', reason: '—', reversible: false },
+      { when: 'Jun 20',      staff: 'Myke Miller', domain: 'subscribers', action: 'Account banned · @kyamada',                                  reason: 'Automated play detected across all 7 games', reversible: true },
+    ];
+  }
+
+  // ── render ───────────────────────────────────────────────
+  renderVals() {
+    const S = this.state;
+    const nav = (route, extra) => () => this.setState(Object.assign({ route }, extra || {}));
+    const readOnly = !!this.props.readOnlyMode;
+
+    // NAV
+    const navDef = [
+      ['dashboard', 'Dashboard', '◈'], ['subscribers', 'Subscribers', '☰'], ['teams', 'Teams', '⛨'],
+      ['leagues', 'Leagues & Conferences', '▦'], ['seasons', 'Seasons', '◷'], ['trading', 'Trading & Free Agency', '⇄'],
+      ['puzzles', 'Puzzle & Hint Admin', '✎'],
+      ['_h', 'COMMISSIONER TOOLS'],
+      ['announce', 'Announcements', '⚑'], ['audit', 'Audit Log', '☲'], ['disputes', 'Disputes & Flags', '⚠'], ['staff', 'Staff & Permissions', '⚙'],
+      ['_h2', 'PLATFORM'],
+      ['settings', 'Settings', '⚙'],
+    ];
+    const routeGroup = { subdetail: 'subscribers', teamdetail: 'teams', seasondetail: 'seasons', wizard: 'seasons' }[S.route] || S.route;
+    const badges = { trading: this.getTrades().length, disputes: 3 };
+    const navItems = navDef.map(([id, label, icon]) => {
+      if (!icon) return { isHeading: true, isItem: false, label };
+      const active = routeGroup === id;
+      return {
+        isHeading: false, isItem: true, label, icon, badge: badges[id] || 0, go: nav(id),
+        style: {
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%',
+          textAlign: 'left', background: active ? 'rgba(196,146,42,.16)' : 'none', border: 'none',
+          borderLeft: active ? '3px solid #c4922a' : '3px solid transparent',
+          color: active ? '#dab050' : '#e8e2d6', borderRadius: 6, padding: '8px 10px 8px 9px',
+          fontSize: 13, fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: "'Bricolage Grotesque', sans-serif",
+        },
+      };
+    });
+
+    // scope
+    const seasonOptions = [
+      { id: 'all', label: 'All Seasons' },
+      { id: 's4', label: 'Season 4 (draft)' }, { id: 's3', label: 'Season 3 — Grid Parity' },
+      { id: 's2', label: 'Season 2 — Power Crunch' }, { id: 's1', label: 'Season 1 — First Light' },
+    ];
+    const scopeName = (seasonOptions.find(o => o.id === S.seasonScope) || {}).label || 'All Seasons';
+
+    // KPIs
+    const kpis = [
+      { label: 'ACTIVE SUBSCRIBERS', value: '5,204', delta: '+312 this season', deltaColor: '#4f6b4d', go: nav('subscribers') },
+      { label: 'PLAYING TODAY', value: '1,872', delta: '36% of active', deltaColor: '#6b6257', go: nav('subscribers') },
+      { label: 'RANKED TEAMS', value: '287', delta: '12 pending requests', deltaColor: '#94560a', go: nav('teams') },
+      { label: 'PENDING TRADES', value: String(this.getTrades().length), delta: '1 flagged', deltaColor: '#9c3b2e', go: nav('trading') },
+      { label: 'PUZZLE PIPELINE', value: '14d', delta: '2 days missing fields', deltaColor: '#9c3b2e', go: nav('puzzles') },
+    ];
+
+    const dashFeed = [
+      { text: 'Trade submitted — Substation Nine ⇄ Peak Shavers (Vasquez / Achebe)', when: '06:10', dotStyle: this.dot('#c4922a') },
+      { text: 'Score correction applied to @gridwitch · Jul 2 Circuit', when: '07:40', dotStyle: this.dot('#4f6b4d') },
+      { text: 'Team membership request — Redundant Array (2 pending)', when: '05:52', dotStyle: this.dot('#94560a') },
+      { text: 'Puzzle cache resync completed · Jul 4 · 7/7 games', when: '06:00', dotStyle: this.dot('#4f6b4d') },
+      { text: 'Trade #1082 rejected — collusion pattern flagged', when: '08:12', dotStyle: this.dot('#9c3b2e') },
+      { text: '1,204 subscribers completed the full 7-game set yesterday', when: 'Jul 3', dotStyle: this.dot('#8ca68a') },
+    ];
+    const attention = [
+      { chip: 'FLAGGED', chipStyle: this.chip('flagged'), title: 'Trade #1089 flagged — same-IP captains', sub: 'Substation Nine ⇄ Peak Shavers · needs ruling before auto-approve', go: nav('trading') },
+      { chip: 'MISSING', chipStyle: this.chip('missing'), title: 'Jul 11–12 missing Answer Explanation', sub: 'The Brief + Dark Fiber · manual Airtable entry required', go: nav('puzzles') },
+      { chip: 'PENDING', chipStyle: this.chip('pending'), title: '12 team membership requests > 48h old', sub: 'Oldest: Redundant Array (4 days)', go: nav('teams') },
+      { chip: 'DISPUTE', chipStyle: this.chip('flagged'), title: 'Thermal Runaways captain dispute', sub: 'Opened Jul 2 · assigned to you', go: nav('disputes') },
+    ];
+
+    // SUBSCRIBERS
+    const q = S.search.trim().toLowerCase();
+    let subs = this.SUBS;
+    if (S.subFilter !== 'All') subs = subs.filter(s => s.status === S.subFilter.toLowerCase());
+    if (q) subs = subs.filter(s => (s.name + s.handle + s.email + s.team).toLowerCase().includes(q));
+    const subscribers = subs.map(s => ({
+      ...s, chipStyle: this.chip(s.status), selected: !!S.selected[s.id],
+      open: () => this.setState({ route: 'subdetail', selectedSub: s }),
+      toggle: (e) => { e.stopPropagation(); this.setState({ selected: { ...S.selected, [s.id]: !S.selected[s.id] } }); },
+    }));
+    const selectedCount = Object.values(S.selected).filter(Boolean).length;
+    const subFilters = ['All', 'Active', 'Paused', 'Flagged', 'Banned'].map(f => ({
+      label: f, set: () => this.setState({ subFilter: f }),
+      style: {
+        background: S.subFilter === f ? '#1c3424' : '#fff', color: S.subFilter === f ? '#f8f5f0' : '#6b6257',
+        border: '1px solid ' + (S.subFilter === f ? '#1c3424' : '#d8cfbf'), borderRadius: 99, padding: '6px 14px',
+        fontSize: 12, fontWeight: 600, cursor: 'pointer',
+      },
+    }));
+
+    // subscriber detail
+    const selSub = S.selectedSub || this.SUBS[0];
+    const cellStyles = {
+      hit:  { textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, background: 'rgba(79,107,77,.14)', color: '#4f6b4d', borderRadius: 5, padding: '4px 0', fontWeight: 600 },
+      miss: { textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, background: '#faf7f2', color: '#c9beac', borderRadius: 5, padding: '4px 0' },
+      fix:  { textAlign: 'center', fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, background: 'rgba(196,146,42,.18)', color: '#94560a', borderRadius: 5, padding: '4px 0', fontWeight: 600, border: '1px solid rgba(196,146,42,.45)' },
+    };
+    const playPattern = [
+      ['38', '41', '35', '44', '39', '36', '40'], ['22', '—', '31', '38*', '30', '33', '29'],
+      ['45', '40', '—', '41', '44', '38', '42'], ['31', '35', '33', '—', '36', '30', '34'],
+      ['28', '30', '—', '32', '—', '35', '31'], ['36', '33', '38', '35', '31', '—', '37'],
+      ['40', '44', '41', '39', '43', '40', '—'],
+    ];
+    const playRows = this.GAMES.map(([g, neon], i) => ({
+      game: g, dotStyle: this.dot(neon, true),
+      cells: playPattern[i].map(v => ({
+        t: v === '—' ? '·' : v.replace('*', ''),
+        style: v === '—' ? cellStyles.miss : (v.includes('*') ? cellStyles.fix : cellStyles.hit),
+      })),
+    }));
+    const sub = {
+      ...selSub, chipStyle: this.chip(selSub.status),
+      initials: selSub.name.split(' ').map(w => w[0]).join(''),
+      stats: [
+        { label: 'CURRENT STREAK', value: selSub.streak + ' days' }, { label: 'SEASON SIGNALS', value: '312' },
+        { label: 'GAMES / DAY AVG', value: '6.4' }, { label: 'SEASON RANK', value: '#18' },
+      ],
+      playRows,
+      memberships: [
+        { team: selSub.team === '—' ? 'Substation Nine' : selSub.team, season: 'SEASON 3', role: 'member', chipStyle: this.chip('member') },
+        { team: 'Substation Nine', season: 'SEASON 2', role: 'captain', chipStyle: this.chip('captain') },
+        { team: 'Watt Knots', season: 'SEASON 1', role: 'member', chipStyle: this.chip('member') },
+      ],
+      badges: ['30-Day Streak', 'Season 2 Champion', 'Perfect Week', 'Dark Fiber Ace'],
+      notifs: [
+        { label: 'Daily reminder', value: 'SMS · 06:00 CT', color: '#4f6b4d' },
+        { label: 'Trade offers', value: 'EMAIL', color: '#4f6b4d' },
+        { label: 'Season recap', value: 'OFF', color: '#8d8375' },
+      ],
+      notes: [
+        { text: 'Reported missing Circuit score Jul 2 — verified cache sync failure, corrected (+38).', meta: 'MYKE MILLER · TODAY 07:40 · AUDIT #4471' },
+        { text: 'Asked about captain transfer rules for Season 4.', meta: 'MYKE MILLER · JUN 30' },
+      ],
+    };
+
+    // TEAMS
+    let teamList = this.TEAMS;
+    if (q) teamList = teamList.filter(t => (t.name + t.company + t.captain).toLowerCase().includes(q));
+    const teams = teamList.map(t => ({
+      ...t, chipStyle: this.chip(t.status),
+      capInitials: t.captain.split(' ').map(w => w[0]).join(''),
+      open: () => this.setState({ route: 'teamdetail', selectedTeam: t }),
+    }));
+    const selTeam = S.selectedTeam || this.TEAMS[0];
+    const rosterNames = [[selTeam.captain, true], ['Elena Vasquez', false], ['Noah Brandt', false], ['Ifeoma Eze', false], ['Chris Delgado', false], ['Maya Lindstrom', false], ['Sam Okoye', false]].slice(0, selTeam.members);
+    const team = {
+      ...selTeam, chipStyle: this.chip(selTeam.status),
+      roster: rosterNames.map(([n, cap], i) => ({
+        name: n, isCaptain: cap, initials: n.split(' ').map(w => w[0]).join(''),
+        streak: [41, 19, 24, 17, 12, 9, 21][i], signals: [312, 287, 265, 241, 198, 176, 254][i],
+        remove: this.guard(() => this.openModal({
+          title: 'Remove ' + n + ' from ' + selTeam.name, titleColor: '#9c3b2e', danger: true,
+          desc: 'Ends their Season 3 membership immediately. They keep individual scores and can be re-added during Free Agency.',
+          actionLabel: 'Remove member', domain: 'teams', action: 'Force-removed ' + n + ' from ' + selTeam.name,
+        })),
+      })),
+      pending: [
+        { name: 'Ana Petrov', approve: this.guard(() => { this.logAudit('teams', 'Approved membership · Ana Petrov → ' + selTeam.name, 'Roster space available'); this.pop('Membership approved — logged to audit'); }), deny: this.guard(() => this.pop('Request denied')) },
+        { name: 'Omar Said', approve: this.guard(() => { this.logAudit('teams', 'Approved membership · Omar Said → ' + selTeam.name, 'Roster space available'); this.pop('Membership approved — logged to audit'); }), deny: this.guard(() => this.pop('Request denied')) },
+      ],
+      history: [
+        { season: 'Season 3 (current)', result: '#' + selTeam.rank + ' · ' + selTeam.signals + ' sig' },
+        { season: 'Season 2', result: '#3 · 2,411 sig' }, { season: 'Season 1', result: '#7 · 1,982 sig' },
+      ],
+      activity: [
+        { kind: 'TRADE', chipStyle: this.chip('trading'), text: 'Vasquez ⇄ Achebe pending with Peak Shavers', when: 'TODAY' },
+        { kind: 'FA', chipStyle: this.chip('active'), text: 'Signed Noah Brandt in S2→S3 free agency', when: 'JUN 10' },
+        { kind: 'TRADE', chipStyle: this.chip('closed'), text: 'Traded Kim Osei to The Interconnects', when: 'JUN 12' },
+        { kind: 'ADMIN', chipStyle: this.chip('pending'), text: 'Roster size warning cleared (5 → 7 members)', when: 'JUN 9' },
+      ],
+    };
+
+    // LEAGUES
+    const conferences = [
+      { name: 'Helios Transmission', teams: 14, subs: 96, top: 'Substation Nine' },
+      { name: 'Vantage Grid', teams: 22, subs: 158, top: 'The Load Balancers' },
+      { name: 'Corvus Datacenters', teams: 11, subs: 74, top: 'Corvus Colo Crew' },
+      { name: 'Independent (no company)', teams: 240, subs: 4876, top: 'Peak Shavers' },
+    ].map(c => ({ ...c, initial: c.name[0], assign: this.guard(() => this.pop('Team assignment — wire to [teams.parent_id]')) }));
+    const leagueRules = [
+      { label: 'Roster size cap', value: '8 members' }, { label: 'Minimum to rank', value: '3 members' },
+      { label: 'Season length', value: '30 days' }, { label: 'Trading windows', value: 'first + last 7 days' },
+      { label: 'Free agency window', value: '5 days · spans boundary' },
+    ];
+    const gameScoring = this.GAMES.map(([g, neon], i) => ({
+      game: g, dotStyle: this.dot(neon, true),
+      rule: ['best-of + time bonus', 'drop lowest 10%', 'raw score', 'accuracy weighted', 'raw score', 'streak multiplier', 'completion + speed'][i],
+    }));
+
+    // SEASONS
+    const segBase = (l, w, bg, fg, small) => ({
+      position: 'absolute', left: l, width: w, top: 0, bottom: 0, background: bg, color: fg,
+      display: 'grid', placeItems: 'center', fontFamily: "'IBM Plex Mono', monospace",
+      fontSize: small ? 8.5 : 9.5, fontWeight: 600, letterSpacing: '.05em', overflow: 'hidden', whiteSpace: 'nowrap',
+    });
+    const s3segments = [
+      { label: 'TRADING WK', style: segBase('0%', '23.3%', '#c4922a', '#1c3424') },
+      { label: 'REGULAR PLAY', style: segBase('23.3%', '53.4%', '#325638', '#f8f5f0') },
+      { label: 'TRADING WK', style: segBase('76.7%', '23.3%', '#c4922a', '#1c3424') },
+      { label: 'FREE AGENCY →', style: Object.assign(segBase('90%', '10%', '#8ca68a', '#1c3424', true), { top: 'auto', height: 18, bottom: -24, borderRadius: 5, boxShadow: '0 1px 3px rgba(20,18,16,.2)' }) },
+    ];
+    const seasonRows = this.SEASONS.map(se => ({
+      ...se,
+      statusLabel: se.status === 'trading' ? 'TRADING WINDOW ACTIVE' : se.status.toUpperCase(),
+      chipStyle: this.chip(se.status),
+      isActive: !!se.isActive,
+      segments: se.isActive ? s3segments.slice(0, 3).map(x => ({ ...x, label: x.label })) : [],
+      open: () => this.setState({ route: 'seasondetail', selectedSeason: se }),
+    }));
+    const selSeason = S.selectedSeason || this.SEASONS[1];
+    const season = {
+      ...selSeason,
+      statusLabel: selSeason.status === 'trading' ? 'TRADING WINDOW ACTIVE' : selSeason.status.toUpperCase(),
+      chipStyle: this.chip(selSeason.status),
+      segments: s3segments,
+      standings: [
+        { rank: 1, team: 'Substation Nine', conference: 'HELIOS', signals: '2,184' },
+        { rank: 2, team: 'The Load Balancers', conference: 'VANTAGE', signals: '2,091' },
+        { rank: 3, team: 'Corvus Colo Crew', conference: 'CORVUS', signals: '1,967' },
+        { rank: 4, team: 'Peak Shavers', conference: 'INDEP', signals: '1,840' },
+        { rank: 5, team: 'Latency Lords', conference: 'INDEP', signals: '1,755' },
+        { rank: 6, team: 'The Interconnects', conference: 'VANTAGE', signals: '1,698' },
+      ],
+      windows: [
+        { label: 'Opening trading window', value: 'JUN 8–14 · CLOSED', chipStyle: this.chip('closed') },
+        { label: 'Closing trading window', value: 'JUL 1–7 · OPEN', chipStyle: this.chip('open') },
+        { label: 'Free agency (S3→S4)', value: 'JUL 5–9 · OPENS 19H', chipStyle: this.chip('pending') },
+      ],
+    };
+
+    // wizard
+    const wizSteps = [['1', 'Dates'], ['2', 'Windows'], ['3', 'Review']].map(([num, label], i) => ({
+      num, label,
+      style: {
+        flex: 1, textAlign: 'center', padding: '9px 0', borderRadius: 7, fontSize: 12.5, fontWeight: 600,
+        background: S.wizStep === i + 1 ? '#1c3424' : '#fff', color: S.wizStep === i + 1 ? '#f8f5f0' : '#8d8375',
+        border: '1px solid ' + (S.wizStep === i + 1 ? '#1c3424' : '#e5ddd0'),
+      },
+    }));
+    const setWiz = (k) => (e) => this.setState({ wiz: { ...S.wiz, [k]: e.target.value } });
+
+    // TRADING
+    const trades = this.getTrades().map(tr => ({
+      ...tr,
+      approve: this.guard(() => this.openModal({
+        title: 'Approve trade — ' + tr.playerA + ' ⇄ ' + tr.playerB, titleColor: '#1c3424', danger: false,
+        desc: tr.teamA + ' receives ' + tr.playerB + '; ' + tr.teamB + ' receives ' + tr.playerA + '. Executes immediately and notifies both captains.',
+        actionLabel: 'Approve trade', domain: 'trades', action: 'Approved trade · ' + tr.playerA + ' ⇄ ' + tr.playerB, removeTrade: tr.id,
+      })),
+      reject: this.guard(() => this.openModal({
+        title: 'Reject trade — ' + tr.playerA + ' ⇄ ' + tr.playerB, titleColor: '#9c3b2e', danger: true,
+        desc: 'Cancels the swap and notifies both captains with your reason.',
+        actionLabel: 'Reject trade', domain: 'trades', action: 'Rejected trade · ' + tr.playerA + ' ⇄ ' + tr.playerB, removeTrade: tr.id,
+      })),
+      flag: this.guard(() => { this.logAudit('trades', 'Flagged trade for dispute · ' + tr.playerA + ' ⇄ ' + tr.playerB, 'Escalated to Disputes queue'); this.pop('Flagged — added to Disputes & Flags'); }),
+    }));
+    const faMoves = [
+      { when: 'JUN 12 09:41', who: 'Noah Brandt', from: 'Free agent', to: 'Substation Nine' },
+      { when: 'JUN 12 08:15', who: 'Mia Torres', from: 'Watt Knots', to: 'The Interconnects' },
+      { when: 'JUN 11 21:03', who: 'Ana Petrov', from: 'Free agent', to: 'Redundant Array' },
+      { when: 'JUN 11 14:30', who: 'Omar Said', from: 'Peak Shavers', to: 'Thermal Runaways' },
+      { when: 'JUN 10 11:22', who: 'Ifeoma Eze', from: 'Free agent', to: 'Substation Nine' },
+      { when: 'JUN 10 07:48', who: 'Chris Delgado', from: 'Latency Lords', to: 'Substation Nine' },
+    ].map(fa => ({
+      ...fa,
+      reverse: this.guard(() => this.openModal({
+        title: 'Reverse free-agency move — ' + fa.who, titleColor: '#9c3b2e', danger: true,
+        desc: 'Returns ' + fa.who + ' to "' + fa.from + '". Scores earned since the move stay with the subscriber.',
+        actionLabel: 'Reverse move', domain: 'trades', action: 'Reversed FA move · ' + fa.who + ' → back to ' + fa.from,
+      })),
+    }));
+
+    // PUZZLES — calendar Jun 29 – Aug 2 (35 cells), July focus
+    const dayStatus = (n, mo) => {
+      if (mo === 8) return 'unauthored';
+      if (mo === 6 || n < 4) return 'published';
+      if (n === 4) return 'published';
+      if (n <= 10) return 'synced';
+      if (n === 11 || n === 12) return 'missing';
+      if (n <= 18) return 'synced';
+      if (n <= 24) return 'authored';
+      return 'unauthored';
+    };
+    const statusColor = { published: '#4f6b4d', synced: '#c4922a', missing: '#9c3b2e', authored: '#8ca68a', unauthored: '#d8cfbf' };
+    const calDays = [];
+    for (let i = 0; i < 35; i++) {
+      let n, mo;
+      if (i < 2) { n = 29 + i; mo = 6; } else if (i < 33) { n = i - 1; mo = 7; } else { n = i - 32; mo = 8; }
+      const st = dayStatus(n, mo);
+      const isToday = mo === 7 && n === 4;
+      const picked = mo === 7 && n === S.selectedDay;
+      const dots = this.GAMES.map(([g], gi) => {
+        let c = statusColor[st];
+        if (st === 'missing' && gi !== 4 && gi !== 6) c = statusColor.synced;
+        return { width: 7, height: 7, borderRadius: '50%', background: c, display: 'inline-block' };
+      });
+      calDays.push({
+        num: (mo !== 7 ? (mo === 6 ? 'Jun ' : 'Aug ') : '') + n,
+        tag: isToday ? 'TODAY' : (st === 'missing' ? '!' : ''),
+        dots,
+        pick: mo === 7 ? () => this.setState({ selectedDay: n }) : () => {},
+        style: {
+          border: '1px solid ' + (picked ? '#c4922a' : (isToday ? '#1c3424' : '#eee6da')),
+          background: picked ? 'rgba(196,146,42,.08)' : (mo !== 7 ? '#faf7f2' : '#fff'),
+          borderRadius: 7, padding: '7px 8px 8px', cursor: mo === 7 ? 'pointer' : 'default',
+          opacity: mo !== 7 ? .55 : 1, minHeight: 52,
+        },
+      });
+    }
+    const dSt = dayStatus(S.selectedDay, 7);
+    const dayGames = this.GAMES.map(([g, neon], gi) => {
+      const bad = dSt === 'missing' && (gi === 4 || gi === 6);
+      return {
+        game: g, dotStyle: this.dot(neon, true),
+        fields: bad ? 'Missing: Answer Explanation, Sub-Domain (manual Airtable entry)' : 'Hints ✓ · About ✓ · Answers ✓ · Domain ✓',
+        fieldColor: bad ? '#9c3b2e' : '#4f6b4d',
+      };
+    });
+    const dayLabels = { published: 'Published to subscribers', synced: 'Synced to Supabase cache', missing: '2 games missing manual fields', authored: 'Authored in Airtable · not yet synced', unauthored: 'Not yet authored' };
+    const domains = [
+      { rank: 1, name: 'Power Architecture', w: 92 }, { rank: 2, name: 'Cooling & Water Technology', w: 74 },
+      { rank: 3, name: 'Grid Interconnection', w: 61 }, { rank: 4, name: 'Fiber & Network Fabric', w: 38 },
+    ].map(dm => ({
+      ...dm,
+      barStyle: { display: 'block', height: '100%', width: dm.w + '%', background: 'linear-gradient(90deg,#c4922a,#dab050)', borderRadius: 99 },
+      adjust: this.guard(() => this.pop('Domain weighting — wire to FAR-178 ranking config')),
+    }));
+
+    // AUDIT
+    const auditFilters = ['All domains', 'Subscribers', 'Teams', 'Trades', 'Seasons', 'Puzzles'].map(f => ({
+      label: f, set: () => this.setState({ auditFilter: f }),
+      style: {
+        background: S.auditFilter === f ? '#1c3424' : '#fff', color: S.auditFilter === f ? '#f8f5f0' : '#6b6257',
+        border: '1px solid ' + (S.auditFilter === f ? '#1c3424' : '#d8cfbf'), borderRadius: 99, padding: '6px 14px',
+        fontSize: 12, fontWeight: 600, cursor: 'pointer',
+      },
+    }));
+    let auditRows = this.getAudit();
+    if (S.auditFilter !== 'All domains') auditRows = auditRows.filter(a => a.domain === S.auditFilter.toLowerCase());
+    if (q && S.route === 'audit') auditRows = auditRows.filter(a => (a.action + a.reason + a.staff).toLowerCase().includes(q));
+    auditRows = auditRows.map(a => ({
+      ...a, chipStyle: this.chip({ trades: 'trading', subscribers: 'active', teams: 'pending', puzzles: 'missing', seasons: 'closed', broadcast: 'closed' }[a.domain] || 'closed'),
+      revert: this.guard(() => this.openModal({
+        title: 'Revert — ' + a.action, titleColor: '#9c3b2e', danger: true,
+        desc: 'Restores the prior value and writes a linked reversal entry to the audit log.',
+        actionLabel: 'Revert action', domain: a.domain, action: 'REVERTED · ' + a.action,
+      })),
+    }));
+
+    // disputes
+    const disputes = [
+      { status: 'OPEN', chipStyle: this.chip('flagged'), title: 'Trade #1089 — same-IP captain accounts (Substation Nine ⇄ Peak Shavers)', meta: 'Flagged from Trade Review · today 06:15 · assigned to Myke Miller' },
+      { status: 'IN REVIEW', chipStyle: this.chip('pending'), title: 'Thermal Runaways captaincy — original captain returned from leave', meta: 'Opened Jul 2 · from Team detail · assigned to Myke Miller' },
+      { status: 'OPEN', chipStyle: this.chip('flagged'), title: '@megawattel score anomaly — 7 perfect games in one day', meta: 'Auto-flagged by scoring service · Jul 3' },
+    ].map(dp => ({
+      ...dp,
+      resolve: this.guard(() => this.openModal({
+        title: 'Resolve dispute', titleColor: '#1c3424', danger: false,
+        desc: dp.title, actionLabel: 'Mark resolved', domain: 'disputes', action: 'Resolved dispute · ' + dp.title.slice(0, 60),
+      })),
+    }));
+
+    const sentAnnouncements = [
+      { text: 'Season 3 closing Trading Window is open — trades lock Sunday July 7, 11:59 PM CT.', meta: 'JUL 1 · SEASON 3 PARTICIPANTS (3,187) · EMAIL + SMS · 98.2% DELIVERED' },
+      { text: 'Season 3 midpoint standings are live. Substation Nine leads by 93 signals.', meta: 'JUN 22 · SEASON 3 PARTICIPANTS · EMAIL · 99.0% DELIVERED' },
+      { text: 'Welcome to Season 3 — Grid Parity. First trading window open through June 14.', meta: 'JUN 8 · PLATFORM-WIDE (5,012) · EMAIL + SMS · 97.8% DELIVERED' },
+    ];
+
+    // modal
+    const modal = S.modal || {};
+    const canConfirm = !modal.danger || S.modalReason.trim().length > 0;
+
+    return {
+      // shell
+      navItems, seasonOptions, seasonScope: S.seasonScope, scopeName,
+      onSeasonScope: (e) => this.setState({ seasonScope: e.target.value }),
+      search: S.search, onSearch: (e) => this.setState({ search: e.target.value }),
+      readOnly,
+      // routes
+      isDash: S.route === 'dashboard', isSubs: S.route === 'subscribers', isSubDetail: S.route === 'subdetail',
+      isTeams: S.route === 'teams', isTeamDetail: S.route === 'teamdetail', isLeagues: S.route === 'leagues',
+      isSeasons: S.route === 'seasons', isSeasonDetail: S.route === 'seasondetail', isWizard: S.route === 'wizard',
+      isTrading: S.route === 'trading', isPuzzles: S.route === 'puzzles', isAnnounce: S.route === 'announce',
+      isAudit: S.route === 'audit', isDisputes: S.route === 'disputes', isStaff: S.route === 'staff', isSettings: S.route === 'settings',
+      goSubs: nav('subscribers'), goTeams: nav('teams'), goSeasons: nav('seasons'), goTrading: nav('trading'), goAudit: nav('audit'),
+      // dashboard
+      kpis, dashFeed, attention, pendingTradeCount: this.getTrades().length,
+      // subscribers
+      subscribers, subFilters, subCountLabel: 'Showing ' + subscribers.length + ' of 5,204 subscribers',
+      anySelected: selectedCount > 0, selectedCount,
+      clearSelection: () => this.setState({ selected: {} }),
+      bulkPause: this.guard(() => this.openModal({ title: 'Pause ' + selectedCount + ' accounts', titleColor: '#9c3b2e', danger: true, desc: 'Pauses play and notifications for the selected subscribers. Reversible per account.', actionLabel: 'Pause accounts', domain: 'subscribers', action: 'Bulk paused ' + selectedCount + ' accounts' })),
+      bulkMessage: this.guard(() => this.pop('Targeted message composer — routes to Announcements')),
+      bulkRemove: this.guard(() => this.openModal({ title: 'Force team removal — ' + selectedCount + ' subscribers', titleColor: '#9c3b2e', danger: true, desc: 'Ends current-season team memberships for all selected subscribers.', actionLabel: 'Remove from teams', domain: 'teams', action: 'Bulk team removal · ' + selectedCount + ' subscribers' })),
+      exportCsv: () => this.pop('Segment exported — 5,204 rows → subscribers-jul4.csv'),
+      // sub detail
+      sub,
+      viewAs: () => this.pop('View-as session started (read-only, watermarked, audit-logged)'),
+      correctScore: this.guard(() => this.openModal({ title: 'Correct a recorded score — ' + sub.name, titleColor: '#1c3424', danger: true, desc: 'Overrides the recorded result for a chosen day/game. Standings recompute on the next rollover.', actionLabel: 'Apply correction', domain: 'subscribers', action: 'Score correction · @' + sub.handle })),
+      pauseSub: this.guard(() => this.openModal({ title: 'Pause account — @' + sub.handle, titleColor: '#9c3b2e', danger: true, desc: 'Suspends play and notifications. The subscriber keeps their history and can be reactivated.', actionLabel: 'Pause account', domain: 'subscribers', action: 'Account paused · @' + sub.handle })),
+      // teams
+      teams, team,
+      reassignCaptain: this.guard(() => this.openModal({ title: 'Reassign captain — ' + team.name, titleColor: '#1c3424', danger: true, desc: 'Transfers captain rights (trade approval, roster requests). Current captain becomes a member.', actionLabel: 'Reassign captain', domain: 'teams', action: 'Captain reassigned · ' + team.name })),
+      renameTeam: this.guard(() => this.openModal({ title: 'Rename team — ' + team.name, titleColor: '#1c3424', danger: true, desc: 'Renames the team across standings, feeds, and history.', actionLabel: 'Rename team', domain: 'teams', action: 'Team renamed · ' + team.name })),
+      disbandTeam: this.guard(() => this.openModal({ title: 'Force disband — ' + team.name, titleColor: '#9c3b2e', danger: true, desc: 'Removes the team from Season 3 standings and releases all ' + team.members + ' members to free agency. This is the heaviest override available.', actionLabel: 'Disband team', domain: 'teams', action: 'Team force-disbanded · ' + team.name })),
+      // leagues
+      conferences, leagueRules, gameScoring,
+      // seasons
+      seasonRows, season,
+      newSeason: () => this.setState({ route: 'wizard', wizStep: 1 }),
+      closeSeason: () => this.pop('Close-out locked until the season end date (Jul 7)'),
+      // wizard
+      wiz: S.wiz, wizSteps,
+      wizIs1: S.wizStep === 1, wizIs2: S.wizStep === 2, wizIs3: S.wizStep === 3, wizNotLast: S.wizStep < 3,
+      onWizName: setWiz('name'), onWizStart: setWiz('start'), onWizEnd: setWiz('end'),
+      onWizTw1: setWiz('tw1'), onWizTw2: setWiz('tw2'), onWizFa: setWiz('fa'),
+      wizNext: () => this.setState({ wizStep: Math.min(3, S.wizStep + 1) }),
+      wizBack: () => S.wizStep === 1 ? this.setState({ route: 'seasons' }) : this.setState({ wizStep: S.wizStep - 1 }),
+      wizBackStyle: { background: '#fff', border: '1px solid #d8cfbf', color: '#6b6257', borderRadius: 7, padding: '10px 18px', fontWeight: 600, fontSize: 13, cursor: 'pointer' },
+      wizCreate: this.guard(() => { this.logAudit('seasons', 'Season created (draft) · ' + S.wiz.name, 'Setup wizard'); this.pop('Season created as draft'); this.setState({ route: 'seasons' }); }),
+      // trading
+      trades, noTrades: trades.length === 0, faMoves,
+      forceTrade: this.guard(() => this.openModal({ title: 'Force a trade outside the window', titleColor: '#9c3b2e', danger: true, desc: 'Emergency override for dispute resolution. Executes a two-party swap immediately, bypassing the window check.', actionLabel: 'Continue to trade builder', domain: 'trades', action: 'Out-of-window trade initiated' })),
+      addFreeAgent: this.guard(() => this.openModal({ title: 'Manual roster move', titleColor: '#1c3424', danger: true, desc: 'Adds or removes a single subscriber from a team roster outside Free Agency.', actionLabel: 'Continue', domain: 'trades', action: 'Manual roster move initiated' })),
+      // puzzles
+      calDays, dayGames,
+      dayTitle: 'July ' + S.selectedDay + ', 2026',
+      daySub: (dayLabels[dSt] || '').toUpperCase() + ' · LAST SYNCED TODAY 06:00 CT · [dc_daily_page_content]',
+      resyncDay: this.guard(() => { this.logAudit('puzzles', 'Manual resync · Jul ' + S.selectedDay + ' · all 7 games', 'Admin-triggered'); this.pop('Resync queued — Airtable → dc_daily_page_content'); }),
+      resyncRange: this.guard(() => this.pop('Range resync — pick dates in the calendar')),
+      previewDay: () => this.pop('Opens subscriber-facing Hints / About / Answers preview'),
+      domains,
+      // announce
+      announceText: S.announceText, onAnnounceText: (e) => this.setState({ announceText: e.target.value }),
+      sendAnnounce: this.guard(() => {
+        if (!S.announceText.trim()) { this.pop('Write the broadcast first'); return; }
+        this.logAudit('broadcast', 'Broadcast sent · "' + S.announceText.slice(0, 48) + '…"', '—');
+        this.pop('Broadcast queued — honors notification preferences');
+        this.setState({ announceText: '' });
+      }),
+      sentAnnouncements,
+      // audit
+      auditFilters, auditRows,
+      // disputes / staff
+      disputes,
+      inviteStaff: this.guard(() => this.pop('Staff invites — single Commissioner role for MVP')),
+      // modal
+      modalOpen: !!S.modal, modal,
+      modalReason: S.modalReason, onModalReason: (e) => this.setState({ modalReason: e.target.value }),
+      modalCancel: () => this.setState({ modal: null, modalReason: '' }),
+      modalConfirm: () => {
+        if (!canConfirm) { this.pop('A reason is required — it writes to the audit log'); return; }
+        const m = S.modal;
+        this.logAudit(m.domain, m.action, S.modalReason.trim());
+        let extra = {};
+        if (m.removeTrade) extra.trades = this.getTrades().filter(t => t.id !== m.removeTrade);
+        this.setState(Object.assign({ modal: null, modalReason: '' }, extra));
+        this.pop('Done — logged to Audit Log');
+      },
+      modalConfirmStyle: {
+        background: canConfirm ? (modal.danger ? '#9c3b2e' : '#1c3424') : '#d8cfbf',
+        color: '#fff', border: 'none', borderRadius: 7, padding: '9px 18px', fontWeight: 700, fontSize: 13,
+        cursor: canConfirm ? 'pointer' : 'not-allowed',
+      },
+      // toast
+      toast: S.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>
